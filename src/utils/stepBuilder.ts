@@ -131,7 +131,7 @@ export function buildClearSteps(inp: StepBuilderInput): RecipeStep[] {
     {
       text: `Chop onion, tomato, garlic, and ginger finely. Keep all measured spice powders (${spiceEn.replace(/_/g, ' ')}, salt, chili/pepper) on a small plate beside the stove so nothing burns while cooking.`,
       textTa: 'வெங்காயம், தக்காளி, பூண்டு, இஞ்சியை பொடியாக நறுக்கவும். சமையலின்போது கருகாமல் இருக்க, எல்லா மசாலாப் பொடிகளையும் உப்பையும் அடுப்பின் அருகில் ஒரு தட்டில் அளந்து வைக்கவும்.',
-      textTanglish: 'Vengayam, thakkali, poondu, inji ellathaiyum podiya cut pannunga. Cook pannும்போது karugama irukka, ella masala podi & uppu stove pakkathula oru plate la ready ah eduthu vainga.',
+      textTanglish: 'Vengayam, thakkali, poondu, inji ellathaiyum podiya cut pannunga. Cook pannumbodhu karugama irukka, ella masala podi & uppu stove pakkathula oru plate la ready ah eduthu vainga.',
     },
     // Step 3: Heat pan + oil
     {
@@ -243,14 +243,27 @@ export function buildClearSteps(inp: StepBuilderInput): RecipeStep[] {
     });
   }
 
-  // Step 9: Taste & balance
+  // Step 10: Check doneness visually before turning off flame
+  steps.push({
+    text: isNonVeg
+      ? `Check doneness: cut the thickest piece of ${starEn.toLowerCase()} with a spoon — it should split easily and look fully cooked inside (no raw pink center). If still firm, cover and cook 2–3 minutes more.`
+      : `Check doneness: press one piece of ${starEn.toLowerCase()} with the back of a spoon — it should feel tender and cooked through. If still firm, splash 1–2 tbsp water, cover, and cook 2 minutes more.`,
+    textTa: isNonVeg
+      ? `வெந்துவிட்டதா எனச் சரிபார்க்கவும்: ${starTa} துண்டை கரண்டியால் அழுத்திப் பார்க்கவும் — எளிதாக பிரிந்து, உள்ளேயும் நன்கு வெந்திருக்க வேண்டும். இல்லையெனில் மேலும் 2–3 நிமிடம் மூடி வேகவைக்கவும்.`
+      : `வெந்துவிட்டதா எனச் சரிபார்க்கவும்: ${starTa} ஒரு துண்டை கரண்டியால் நசுக்கிப் பார்க்கவும் — மென்மையாக வெந்திருக்க வேண்டும். கடினமாக இருந்தால் 1–2 டேபிள்ஸ்பூன் தண்ணீர் தெளித்து மேலும் 2 நிமிடம் வேகவைக்கவும்.`,
+    textTanglish: isNonVeg
+      ? `Vendhurukka nu check pannunga: ${starTl} periya piece ah spoon la light ah press panni paarunga — easy ah cut aagi ulleyum nalla vendhirukkanum. Illa na 2–3 mins moodi cook pannunga.`
+      : `Vendhurukka nu check pannunga: ${starTl} oru piece ah spoon pinpakkam vachu press pannunga — soft ah irukkanum. Hard ah irundha 1–2 tbsp thanni thelichittu 2 mins moodi cook pannunga.`,
+  });
+
+  // Step 11: Taste & balance
   steps.push({
     text: 'Taste a small spoon now and balance flavor: add a pinch of salt if flat, a splash of hot water if gravy is too thick, or a squeeze of lemon AFTER turning off the heat.',
     textTa: 'இப்போது சிறிது சுவைத்துப் பாருங்கள்: உப்பு குறைந்தால் சிறிது சேர்க்கவும்; குழம்பு கெட்டியாக இருந்தால் சுடுதண்ணீர் சேர்க்கவும்; எலுமிச்சை சாறை எப்போதும் அடுப்பை அணைத்த பின்னரே பிழியவும்.',
     textTanglish: 'Ippo konjam taste paathu balance pannunga: uppu kammiya irundha konjam serunga, gravy thick ah irundha hot water oothunga, lemon juice stove off pannadhuku aprm pizhiyunga.',
   });
 
-  // Step 10: Finish & serve
+  // Step 12: Finish & serve
   steps.push({
     text: 'Turn off the stove, scatter fresh coriander/herbs on top, and serve piping hot right away for the best flavor and texture!',
     textTa: 'அடுப்பை அணைத்து, மேலே நறுக்கிய கொத்தமல்லி தூவி, சூடாக இருக்கும்போதே பரிமாறவும் — சுவையும் மணமும் அட்டகாசமாக இருக்கும்!',

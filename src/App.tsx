@@ -10,6 +10,7 @@ import { SavedView } from './components/SavedView';
 import { DEFAULT_STAPLE_IDS } from './data/ingredients';
 import { RECIPES } from './data/recipes';
 import { getFusionRecipeById } from './data/recipes_fusion_100k';
+import { getMillionRecipeById } from './data/recipes_million';
 import { getWorldRecipeById } from './data/recipes_world_100k';
 import { useLocalStorage } from './hooks/useLocalStorage';
 import { LANGUAGE_OPTIONS, UI_STRINGS, type AppLanguage } from './i18n/ui';
@@ -54,7 +55,8 @@ export default function App() {
         if (
           RECIPES.some((r) => r.id === id) ||
           getWorldRecipeById(id) !== null ||
-          getFusionRecipeById(id) !== null
+          getFusionRecipeById(id) !== null ||
+          getMillionRecipeById(id) !== null
         ) {
           setOpenRecipeId(id);
         }
@@ -79,7 +81,10 @@ export default function App() {
     if (!openRecipeId) return null;
     const core = matchedResults.find((r) => r.recipe.id === openRecipeId);
     if (core) return core;
-    const extra = getWorldRecipeById(openRecipeId) ?? getFusionRecipeById(openRecipeId);
+    const extra =
+      getWorldRecipeById(openRecipeId) ??
+      getFusionRecipeById(openRecipeId) ??
+      getMillionRecipeById(openRecipeId);
     return extra ? matchRecipe(extra, selectedIds, pantryIds) : null;
   }, [openRecipeId, matchedResults, selectedIds, pantryIds]);
 
@@ -88,15 +93,17 @@ export default function App() {
     const core = matchedResults.find((r) => r.recipe.id === cookingSession.recipeId);
     if (core) return core;
     const extra =
-      getWorldRecipeById(cookingSession.recipeId) ?? getFusionRecipeById(cookingSession.recipeId);
+      getWorldRecipeById(cookingSession.recipeId) ??
+      getFusionRecipeById(cookingSession.recipeId) ??
+      getMillionRecipeById(cookingSession.recipeId);
     return extra ? matchRecipe(extra, selectedIds, pantryIds) : null;
   }, [cookingSession, matchedResults, selectedIds, pantryIds]);
 
   const savedWorldResults = useMemo(() => {
     const out: MatchResult[] = [];
     for (const id of savedList) {
-      if (id.startsWith('w100k-') || id.startsWith('f100k-')) {
-        const r = getWorldRecipeById(id) ?? getFusionRecipeById(id);
+      if (id.startsWith('w100k-') || id.startsWith('f100k-') || id.startsWith('m1m-')) {
+        const r = getWorldRecipeById(id) ?? getFusionRecipeById(id) ?? getMillionRecipeById(id);
         if (r) out.push(matchRecipe(r, selectedIds, pantryIds));
       }
     }

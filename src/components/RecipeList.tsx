@@ -1,6 +1,7 @@
 import { Search, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { FUSION_RECIPE_COUNT, queryFusionRecipes } from '../data/recipes_fusion_100k';
+import { MILLION_EXTRA_COUNT, queryMillionRecipes } from '../data/recipes_million';
 import { WORLD_RECIPE_COUNT, queryWorldRecipes } from '../data/recipes_world_100k';
 import type { AppLanguage, UIStrings } from '../i18n/ui';
 import type { DietType, MatchResult, QuickFilter } from '../types/recipe';
@@ -67,9 +68,10 @@ export function RecipeList({
 
   const worldHits = useMemo(() => {
     if (filter !== 'all' && filter !== 'ready' && filter !== 'one_away' && filter !== 'quick15') return [];
-    const w = queryWorldRecipes(selectedIds, pantryIds, search, diet, 70);
-    const f = queryFusionRecipes(selectedIds, pantryIds, search, diet, 50);
-    return [...w, ...f];
+    const w = queryWorldRecipes(selectedIds, pantryIds, search, diet, 45);
+    const f = queryFusionRecipes(selectedIds, pantryIds, search, diet, 30);
+    const m = queryMillionRecipes(selectedIds, pantryIds, search, diet, 45);
+    return [...m, ...w, ...f];
   }, [selectedIds, pantryIds, search, diet, filter]);
 
   const filtered = useMemo(() => {
@@ -99,7 +101,8 @@ export function RecipeList({
     return q ? [...filteredWorld, ...core] : [...core, ...filteredWorld];
   }, [results, worldHits, filter, diet, search, hasFridgeSelection, showAllPartial]);
 
-  const totalCatalogCount = results.length + WORLD_RECIPE_COUNT + FUSION_RECIPE_COUNT;
+  const totalCatalogCount =
+    results.length + WORLD_RECIPE_COUNT + FUSION_RECIPE_COUNT + MILLION_EXTRA_COUNT;
 
   const hiddenPartialCount = useMemo(() => {
     if (!hasFridgeSelection || filter !== 'all' || search.trim() || showAllPartial) return 0;

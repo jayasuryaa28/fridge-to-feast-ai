@@ -178,7 +178,7 @@ export const MASALA_RECIPES: MasalaItem[] = [
     ingredients: ['2 tbsp Kashmiri chili powder', '1 tbsp coriander powder', '1 tsp fennel powder', '1 tsp black pepper', '1 tsp turmeric', '1 tbsp rice flour (for crispness)', 'Salt to taste'],
     stepsEn: ['Mix all powders cleanly in a dry bowl.', 'To use, add lemon juice + 1 tsp oil + crushed garlic to make a thick paste.', 'Coat fish or veggies, rest 10 minutes, and shallow-fry crispy!'],
     stepsTa: ['அனைத்து பொடிகளையும் நன்கு கலந்து சேமிக்கவும்.', 'பயன்படுத்தும்போது எலுமிச்சை சாறு, எண்ணெய், பூண்டு சேர்த்து பேஸ்ட் ஆக்கவும்.', 'மீன் அல்லது காயில் தடவி 10 நிமிடம் ஊறவைத்து வறுக்கவும்.'],
-    stepsTl: ['Ella powders ah yum nalla mix panni vainga.', 'Use pannும்போது lemon juice, ennai, poondu serthu paste aakkunga.', 'Meen illa brinjal la thadavi 10 mins oora vachu fry pannunga!'],
+    stepsTl: ['Ella powders ah yum nalla mix panni vainga.', 'Use pannumbodhu lemon juice, ennai, poondu serthu paste aakkunga.', 'Meen illa brinjal la thadavi 10 mins oora vachu fry pannunga!'],
   },
   {
     id: 'chinese-five-spice',

@@ -9,8 +9,16 @@ export interface VoiceChefState {
   listening: boolean;
   autoSpeak: boolean;
   hasTamilVoice: boolean;
+  hasNeuralVoice: boolean;
+  voices: SpeechSynthesisVoice[];
+  selectedVoiceURI: string;
+  pitch: number;
+  rate: number;
   voiceName: string;
   lastCommand: string;
+  setSelectedVoiceURI: (uri: string) => void;
+  setPitch: (p: number) => void;
+  setRate: (r: number) => void;
   toggleAutoSpeak: () => void;
   speak: (text: string, lang: AppLanguage, tamilEquivalent?: string) => void;
   stop: () => void;
@@ -19,6 +27,7 @@ export interface VoiceChefState {
 
 const PREFERRED_FEMALE_EN = [
   'neerja',
+  'swara',
   'aria',
   'jenny',
   'samantha',
@@ -39,12 +48,7 @@ const PREFERRED_FEMALE_EN = [
   'female',
 ];
 
-const PREFERRED_FEMALE_TA = [
-  'pallavi',
-  'google தமிழ்',
-  'tamil',
-  'female',
-];
+const PREFERRED_FEMALE_TA = ['pallavi', 'google தமிழ்', 'tamil', 'female'];
 
 function isClearlyMale(name: string): boolean {
   return /(david|mark|ravi|valluvar|george|james|daniel|guy|ryan|richard|\bmale\b|arun|prabhat|madhur|stefan)/i.test(
@@ -52,11 +56,23 @@ function isClearlyMale(name: string): boolean {
   );
 }
 
+function isNeural(name: string): boolean {
+  return /(natural|neural|online|enhanced|premium)/i.test(name);
+}
+
 function pickBestVoice(
   voices: SpeechSynthesisVoice[],
   target: 'ta' | 'en',
+  preferredURI?: string,
 ): SpeechSynthesisVoice | null {
   if (!voices.length) return null;
+
+  if (preferredURI) {
+    const manual = voices.find((v) => v.voiceURI === preferredURI);
+    if (manual) {
+      if (target === 'en' || manual.lang.toLowerCase().startsWith('ta')) return manual;
+    }
+  }
 
   if (target === 'ta') {
     const tamilVoices = voices.filter((v) => v.lang.toLowerCase().startsWith('ta'));
@@ -68,11 +84,11 @@ function pickBestVoice(
             const sa =
               (isClearlyMale(a.name) ? -100 : 0) +
               (PREFERRED_FEMALE_TA.some((h) => a.name.toLowerCase().includes(h)) ? 50 : 0) +
-              (/(natural|neural|online)/i.test(a.name) ? 20 : 0);
+              (isNeural(a.name) ? 30 : 0);
             const sb =
               (isClearlyMale(b.name) ? -100 : 0) +
               (PREFERRED_FEMALE_TA.some((h) => b.name.toLowerCase().includes(h)) ? 50 : 0) +
-              (/(natural|neural|online)/i.test(b.name) ? 20 : 0);
+              (isNeural(b.name) ? 30 : 0);
             return sb - sa;
           })[0] ?? null
       );
@@ -94,7 +110,7 @@ function pickBestVoice(
     const idx = PREFERRED_FEMALE_EN.findIndex((h) => name.includes(h));
     if (idx >= 0) score += 70 - idx * 2;
     if (isClearlyMale(name)) score -= 120;
-    if (/(natural|neural|online|enhanced|premium)/i.test(name)) score += 25;
+    if (isNeural(name)) score += 40;
 
     if (score > bestScore) {
       bestScore = score;
@@ -135,6 +151,29 @@ export function useVoiceChef(
   const [listening, setListening] = useState(false);
   const [autoSpeak, setAutoSpeak] = useState(false);
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
+  const [selectedVoiceURI, setSelectedVoiceURIState] = useState<string>(() => {
+    try {
+      return window.localStorage.getItem('f2f_voice_uri') ?? '';
+    } catch {
+      return '';
+    }
+  });
+  const [pitch, setPitchState] = useState<number>(() => {
+    try {
+      const saved = Number(window.localStorage.getItem('f2f_voice_pitch'));
+      return Number.isFinite(saved) && saved >= 0.7 && saved <= 1.4 ? saved : 1.04;
+    } catch {
+      return 1.04;
+    }
+  });
+  const [rate, setRateState] = useState<number>(() => {
+    try {
+      const saved = Number(window.localStorage.getItem('f2f_voice_rate'));
+      return Number.isFinite(saved) && saved >= 0.7 && saved <= 1.3 ? saved : 0.95;
+    } catch {
+      return 0.95;
+    }
+  });
   const [voiceName, setVoiceName] = useState('Natural Female Voice');
   const [lastCommand, setLastCommand] = useState('');
 
@@ -142,6 +181,33 @@ export function useVoiceChef(
   const sessionIdRef = useRef(0);
   const onCommandRef = useRef(onCommand);
   onCommandRef.current = onCommand;
+
+  const setSelectedVoiceURI = useCallback((uri: string) => {
+    setSelectedVoiceURIState(uri);
+    try {
+      window.localStorage.setItem('f2f_voice_uri', uri);
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const setPitch = useCallback((p: number) => {
+    setPitchState(p);
+    try {
+      window.localStorage.setItem('f2f_voice_pitch', String(p));
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const setRate = useCallback((r: number) => {
+    setRateState(r);
+    try {
+      window.localStorage.setItem('f2f_voice_rate', String(r));
+    } catch {
+      // ignore
+    }
+  }, []);
 
   useEffect(() => {
     if (!supported) return;
@@ -163,6 +229,7 @@ export function useVoiceChef(
   }, [supported]);
 
   const hasTamilVoice = voices.some((v) => v.lang.toLowerCase().startsWith('ta'));
+  const hasNeuralVoice = voices.some((v) => isNeural(v.name) && (v.lang.toLowerCase().startsWith('en') || v.lang.toLowerCase().startsWith('ta')));
 
   const stop = useCallback(() => {
     sessionIdRef.current += 1;
@@ -175,13 +242,6 @@ export function useVoiceChef(
     setSpeaking(false);
   }, [supported]);
 
-  /**
-   * Speaks cleanly with native pronunciation:
-   * - EN → best en-IN/en-US/en-GB female voice (natural pitch 1.02, rate 0.95)
-   * - TA → native ta-IN female voice (pitch 1.00, rate 0.92)
-   * - Tanglish → uses native ta-IN voice with `tamilEquivalent` for PERFECT Tamil word pronunciation,
-   *              or falls back to phonetic respelling on English voice if no ta-IN voice exists.
-   */
   const speak = useCallback(
     (text: string, lang: AppLanguage, tamilEquivalent?: string) => {
       if (!supported) return;
@@ -191,10 +251,9 @@ export function useVoiceChef(
         window.speechSynthesis.cancel();
 
         const available = voices.length ? voices : window.speechSynthesis.getVoices();
-        const taVoice = pickBestVoice(available, 'ta');
-        const enVoice = pickBestVoice(available, 'en');
+        const taVoice = pickBestVoice(available, 'ta', selectedVoiceURI);
+        const enVoice = pickBestVoice(available, 'en', selectedVoiceURI);
 
-        // For Tanglish, if a native Tamil voice exists AND we have the Tamil text, use it for authentic pronunciation!
         const useTamilVoice =
           (lang === 'ta' && Boolean(taVoice)) ||
           (lang === 'tanglish' && Boolean(taVoice) && Boolean(tamilEquivalent));
@@ -210,9 +269,7 @@ export function useVoiceChef(
 
         if (chosenVoice) {
           setVoiceName(
-            chosenVoice.name
-              .replace(/Microsoft |Google |Online \(Natural\) - /g, '')
-              .trim(),
+            chosenVoice.name.replace(/Microsoft |Google |Online \(Natural\) - /g, '').trim(),
           );
         }
 
@@ -229,15 +286,14 @@ export function useVoiceChef(
           } else {
             utter.lang = useTamilVoice ? 'ta-IN' : 'en-IN';
           }
-          // Natural, warm, non-squeaky young female voice tuning
-          utter.pitch = useTamilVoice ? 1.02 : 1.04;
-          utter.rate = useTamilVoice ? 0.91 : 0.95;
+          utter.pitch = pitch;
+          utter.rate = useTamilVoice ? Math.min(rate, 0.94) : rate;
           utter.volume = 1;
 
           utter.onstart = () => setSpeaking(true);
           utter.onend = () => {
             if (mySession !== sessionIdRef.current) return;
-            window.setTimeout(() => speakChunk(idx + 1), 160);
+            window.setTimeout(() => speakChunk(idx + 1), 150);
           };
           utter.onerror = () => {
             if (mySession !== sessionIdRef.current) return;
@@ -251,7 +307,7 @@ export function useVoiceChef(
         setSpeaking(false);
       }
     },
-    [supported, voices],
+    [supported, voices, selectedVoiceURI, pitch, rate],
   );
 
   const toggleAutoSpeak = useCallback(() => {
@@ -319,8 +375,16 @@ export function useVoiceChef(
     listening,
     autoSpeak,
     hasTamilVoice,
+    hasNeuralVoice,
+    voices,
+    selectedVoiceURI,
+    pitch,
+    rate,
     voiceName,
     lastCommand,
+    setSelectedVoiceURI,
+    setPitch,
+    setRate,
     toggleAutoSpeak,
     speak,
     stop,

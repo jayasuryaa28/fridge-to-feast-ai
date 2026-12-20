@@ -1,5 +1,6 @@
-import { Check, MessageCircle, Moon, RotateCcw, Sun } from 'lucide-react';
+import { Check, MessageCircle, Moon, RotateCcw, Sun, Volume2, VolumeX } from 'lucide-react';
 import { DEFAULT_STAPLE_IDS, INGREDIENT_MAP } from '../data/ingredients';
+import { useVoiceChef } from '../hooks/useVoiceChef';
 import { LANGUAGE_OPTIONS, type AppLanguage, type UIStrings } from '../i18n/ui';
 import type { DietType } from '../types/recipe';
 
@@ -38,6 +39,23 @@ export function PantryView({
   onChangeDefaultDiet,
   onChangeLang,
 }: PantryViewProps) {
+  const voice = useVoiceChef();
+
+  const handleTestVoice = () => {
+    if (voice.speaking) {
+      voice.stop();
+      return;
+    }
+    const sampleEn = 'Hi! I am your cooking assistant. First warm oil in a pan for 30 seconds, then add onion and cook gently.';
+    const sampleTa = 'வணக்கம்! நான் உங்கள் சமையல் உதவியாளர். முதலில் வாணலியில் எண்ணெய் ஊற்றி 30 விநாடி சூடாக்கவும், பிறகு வெங்காயம் சேர்த்து வதக்கவும்.';
+    const sampleTl = 'Hi! First pan la ennai oothi 30 seconds warm pannunga, aprm vengayam pottu vadhakkunga.';
+    voice.speak(
+      lang === 'ta' ? sampleTa : lang === 'tanglish' ? sampleTl : sampleEn,
+      lang,
+      sampleTa,
+    );
+  };
+
   return (
     <div className="mx-auto max-w-lg px-4 pt-3 pb-8">
       <header className="mb-5">
@@ -88,6 +106,103 @@ export function PantryView({
           })}
         </div>
       </section>
+
+      {/* Voice AI Settings & Test Panel */}
+      {voice.supported && (
+        <section
+          className="mb-5 rounded-2xl border p-4"
+          style={{
+            backgroundColor: 'var(--bg-surface)',
+            borderColor: 'var(--border-subtle)',
+            boxShadow: 'var(--shadow-card)',
+          }}
+        >
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <div>
+              <h2 className="text-[14px] font-bold" style={{ color: 'var(--ink-primary)' }}>
+                Voice AI Chef Settings
+              </h2>
+              <p className="text-[11.5px]" style={{ color: 'var(--ink-muted)' }}>
+                Pick your device&apos;s best female voice &amp; tune tone
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleTestVoice}
+              className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-full px-3 text-[12px] font-bold text-white"
+              style={{ backgroundColor: voice.speaking ? '#DC2626' : 'var(--accent-primary)' }}
+            >
+              {voice.speaking ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
+              <span>{voice.speaking ? 'Stop' : 'Test'}</span>
+            </button>
+          </div>
+
+          <label className="mb-1 block text-[12px] font-semibold" style={{ color: 'var(--ink-secondary)' }}>
+            Device Voice
+          </label>
+          <select
+            value={voice.selectedVoiceURI}
+            onChange={(e) => voice.setSelectedVoiceURI(e.target.value)}
+            className="mb-3 min-h-[42px] w-full rounded-xl border px-3 text-[13px] font-medium outline-none"
+            style={{
+              backgroundColor: 'var(--bg-muted)',
+              borderColor: 'var(--border-subtle)',
+              color: 'var(--ink-primary)',
+            }}
+          >
+            <option value="">Auto (Best Female Voice)</option>
+            {voice.voices
+              .filter((v) => v.lang.toLowerCase().startsWith('en') || v.lang.toLowerCase().startsWith('ta'))
+              .map((v) => (
+                <option key={v.voiceURI} value={v.voiceURI}>
+                  {v.name} ({v.lang})
+                </option>
+              ))}
+          </select>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="mb-1 flex justify-between text-[11.5px] font-semibold" style={{ color: 'var(--ink-secondary)' }}>
+                <span>Pitch</span>
+                <span className="tabular-nums">{voice.pitch.toFixed(2)}</span>
+              </label>
+              <input
+                type="range"
+                min="0.80"
+                max="1.25"
+                step="0.02"
+                value={voice.pitch}
+                onChange={(e) => voice.setPitch(Number(e.target.value))}
+                className="w-full accent-[#C95B12]"
+              />
+            </div>
+            <div>
+              <label className="mb-1 flex justify-between text-[11.5px] font-semibold" style={{ color: 'var(--ink-secondary)' }}>
+                <span>Speed</span>
+                <span className="tabular-nums">{voice.rate.toFixed(2)}x</span>
+              </label>
+              <input
+                type="range"
+                min="0.75"
+                max="1.15"
+                step="0.02"
+                value={voice.rate}
+                onChange={(e) => voice.setRate(Number(e.target.value))}
+                className="w-full accent-[#C95B12]"
+              />
+            </div>
+          </div>
+
+          {!voice.hasNeuralVoice && (
+            <p
+              className="mt-3 rounded-xl p-2.5 text-[11.5px] leading-snug"
+              style={{ backgroundColor: 'var(--status-near-soft)', color: 'var(--status-near)' }}
+            >
+              <strong>Tip:</strong> Your current browser only has older robotic voices. For a natural, sweet young female voice (free, no API key), open this site in <strong>Microsoft Edge</strong> (<em>Neerja / Pallavi Natural</em>) or <strong>Android Chrome</strong>.
+            </p>
+          )}
+        </section>
+      )}
 
       {/* Assumed Pantry Staples */}
       <section

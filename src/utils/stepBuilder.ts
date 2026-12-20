@@ -21,9 +21,9 @@ export interface StepBuilderInput {
 }
 
 /**
- * Produces 8–10 crystal-clear, beginner-proof, step-by-step cooking instructions
- * in English, pure Tamil (தமிழ்), and natural Tanglish with flame levels,
- * visual doneness cues, and exact timers.
+ * Produces crystal-clear, exact minute-by-minute cooking steps:
+ * "FIRST put X → wait 1 min → NEXT after 2 mins put Y → ..."
+ * in pure English, Tamil (தமிழ்), and Tanglish with flame levels & timers.
  */
 export function buildClearSteps(inp: StepBuilderInput): RecipeStep[] {
   const {
@@ -43,6 +43,7 @@ export function buildClearSteps(inp: StepBuilderInput): RecipeStep[] {
     isEgg,
   } = inp;
 
+  const mainMins = Math.max(2, Math.round(mainTimerSec / 60));
   const isRiceMix = ['sadam', 'fried-rice', 'bibimbap', 'burrito'].includes(formatId);
   const isRawRicePot = ['pulao', 'biryani', 'paella', 'risotto', 'pilaf'].includes(formatId);
   const isNoodlesOrPasta = ['noodles', 'noodle-bowl', 'chow-mein', 'pad-thai', 'ramen', 'pho', 'pasta', 'arrabbiata', 'alfredo'].includes(formatId);
@@ -51,148 +52,118 @@ export function buildClearSteps(inp: StepBuilderInput): RecipeStep[] {
   const isCrispFry = ['varuval', 'pepper-fry', 'tikki', 'croquette', 'tempura', 'katsu-bowl', 'manchurian'].includes(formatId);
   const isSoup = ['soup', 'miso-broth', 'pho', 'ramen'].includes(formatId);
 
-  // Special clean flow for no-cook salads / chaat bowls
   if (isColdNoCook) {
     return [
       {
-        text: `Wash ${starEn.toLowerCase()} thoroughly under clean water and pat dry with a cloth or strainer so the bowl never turns watery.`,
-        textTa: `${starTa} நன்றாக கழுவி, தண்ணீர் இல்லாமல் வடித்து வைக்கவும். அப்போதுதான் சாலட் நீர்த்துப் போகாமல் நன்றாக இருக்கும்.`,
-        textTanglish: `${starTl} nalla kazhuvi, thanni full ah vadichittu vainga. Appo dhaan bowl thanni vidama fresh ah irukkum.`,
+        text: `FIRST (0 min): Wash ${starEn.toLowerCase()} well and drain ALL water completely using a strainer.`,
+        textTa: `முதலில் (0 நிமி): ${starTa} நன்றாக கழுவி, தண்ணீர் இல்லாமல் முழுவதுமாக வடிக்கவும்.`,
+        textTanglish: `FIRST (0 min): ${starTl} nalla kazhuvi, thanni full ah vadichittu vainga.`,
       },
       {
-        text: 'Finely chop onion, tomato, cucumber, and fresh herbs into small even bite-size pieces.',
-        textTa: 'வெங்காயம், தக்காளி, வெள்ளரிக்காய் மற்றும் கொத்தமல்லியை ஒரே மாதிரியான சிறிய துண்டுகளாக நறுக்கிக் கொள்ளவும்.',
-        textTanglish: 'Vengayam, thakkali, vellarikkai, kothamalli ellathaiyum chinna sama size piece ah cut pannikonga.',
+        text: `NEXT (After 1 min): Finely chop onion, tomato, cucumber, and fresh herbs into small even pieces.`,
+        textTa: `அடுத்து (1 நிமி கழித்து): வெங்காயம், தக்காளி, வெள்ளரிக்காய், கொத்தமல்லியை சிறிய துண்டுகளாக நறுக்கவும்.`,
+        textTanglish: `NEXT (1 min aprm): Vengayam, thakkali, vellarikkai, kothamalli ellam podiya cut pannunga.`,
       },
       {
         text: isEgg
-          ? 'Boil eggs for 9 minutes, cool in tap water, peel cleanly, and cut into quarters.'
-          : isNonVeg
-            ? `Pan-sear ${starEn.toLowerCase()} with a pinch of salt and pepper until fully cooked, then let it cool for 3 minutes.`
-            : `If ${starEn.toLowerCase()} is raw and hard, lightly steam or boil it for 3–4 minutes until tender-crisp, then drain well.`,
+          ? `NEXT (Boil 9 mins): Boil eggs for 9 minutes, cool in water, peel, and quarter.`
+          : `NEXT (3 mins): If ${starEn.toLowerCase()} is raw/firm, steam or boil 3 minutes, then drain and cool.`,
         textTa: isEgg
-          ? 'முட்டையை 9 நிமிடம் நன்கு வேகவைத்து, சாதாரண தண்ணீரில் ஆறவிட்டு தோலை உரித்து 4 துண்டுகளாக நறுக்கவும்.'
-          : isNonVeg
-            ? `${starTa} உப்பு, மிளகு சேர்த்து நன்கு வேகும் வரை வதக்கி, 3 நிமிடம் ஆற விடவும்.`
-            : `${starTa} சற்று கடினமாக இருந்தால் 3–4 நிமிடம் ஆவியில் அல்லது தண்ணீரில் லேசாக வேகவைத்து வடிக்கவும்.`,
+          ? `அடுத்து (9 நிமி வேகவைக்கவும்): முட்டையை 9 நிமிடம் வேகவைத்து, ஆறவிட்டு தோல் உரித்து நறுக்கவும்.`
+          : `அடுத்து (3 நிமி): ${starTa} கடினமாக இருந்தால் 3 நிமிடம் வேகவைத்து தண்ணீரை வடித்து ஆறவிடவும்.`,
         textTanglish: isEgg
-          ? 'Muttaiyai 9 nimisham nalla vega vachu, thanni la aara vachu thol urichu 4 piece ah cut pannunga.'
-          : isNonVeg
-            ? `${starTl} uppu, milagu serthu nalla vegura varai pan la cook panni 3 nimisham aara vidunga.`
-            : `${starTl} raw & hard ah irundha 3–4 nimisham steam illa boil panni nalla vadichukonga.`,
+          ? `NEXT (9 mins boil): Muttaiyai 9 mins boil panni, aara vachu thol urichu cut pannunga.`
+          : `NEXT (3 mins): ${starTl} hard ah irundha 3 mins boil/steam panni vadichu aara vidunga.`,
         timerSeconds: isEgg ? 540 : 180,
-        timerLabel: isEgg ? 'Boil eggs' : 'Prep main item',
-        timerLabelTa: isEgg ? 'முட்டை வேகவைக்கவும்' : 'லேசாக வேகவைக்கவும்',
-        timerLabelTanglish: isEgg ? 'Muttai boil pannunga' : 'Soft ah boil pannunga',
+        timerLabel: isEgg ? 'Boil eggs 9 min' : 'Soften 3 min',
+        timerLabelTa: isEgg ? 'முட்டை 9 நிமி வேகவைக்கவும்' : '3 நிமி வேகவைக்கவும்',
+        timerLabelTanglish: isEgg ? 'Muttai 9 min boil' : '3 min boil pannunga',
       },
       {
-        text: `Put ${starEn.toLowerCase()} and all chopped veggies into a big mixing bowl.`,
-        textTa: `ஒரு பெரிய கிண்ணத்தில் ${starTa} மற்றும் நறுக்கிய எல்லா காய்கறிகளையும் ஒன்றாகச் சேர்க்கவும்.`,
-        textTanglish: `Oru periya bowl la ${starTl} & cut panna ella veggies ah yum serunga.`,
+        text: `NEXT: Put ${starEn.toLowerCase()} + all chopped veggies into a big bowl.`,
+        textTa: `அடுத்து: ஒரு பெரிய கிண்ணத்தில் ${starTa} மற்றும் நறுக்கிய காய்களை ஒன்றாக போடவும்.`,
+        textTanglish: `NEXT: Oru periya bowl la ${starTl} + cut panna veggies ellam serunga.`,
       },
       {
-        text: `Sprinkle salt, black pepper, ${spiceEn.replace(/_/g, ' ')}, and any chaat/seasoning masala evenly.`,
-        textTa: 'உப்பு, மிளகுத்தூள் மற்றும் கொடுக்கப்பட்ட மசாலாப் பொடியை எல்லா இடத்திலும் படும்படி தூவவும்.',
-        textTanglish: 'Uppu, milagu thool & masala podiyai ella edathulayum padura mari thoovunga.',
+        text: `THEN: Add salt, pepper, and ${spiceEn.replace(/_/g, ' ')} evenly over everything.`,
+        textTa: `பிறகு: உப்பு, மிளகுத்தூள் மற்றும் ${styleTa} மசாலா பொடியை எல்லா இடத்திலும் படும்படி தூவவும்.`,
+        textTanglish: `THEN: Uppu, milagu & ${styleTl} masala podi mela equal ah thoovunga.`,
       },
       {
-        text: 'Squeeze fresh lemon juice right before serving and toss gently from bottom to top using a big spoon.',
-        textTa: 'பரிமாறுவதற்கு சற்று முன்பு எலுமிச்சை சாறு பிழிந்து, அடியிலிருந்து மேலாக மெதுவாகக் கிளறவும்.',
-        textTanglish: 'Serve panradhuku munnadi fresh lemon juice pizhinju, medhuva keela irundhu mela mix pannunga.',
-      },
-      {
-        text: 'Taste one spoon — add a tiny pinch of salt or lemon if you want more tanginess, and serve immediately while crunchy!',
-        textTa: 'ஒரு ஸ்பூன் சுவைத்துப் பார்த்து, தேவைப்பட்டால் சிறிது உப்பு அல்லது எலுமிச்சை சேர்த்து மொறுமொறுப்பாக இருக்கும்போதே பரிமாறவும்!',
-        textTanglish: 'Oru spoon taste paathu, venum na konjam uppu illa lemon serthu crunchy ah irukkumbodhey saapidunga!',
+        text: `FINALLY: Squeeze fresh lemon juice right before eating, toss well, and serve immediately!`,
+        textTa: `கடைசியாக: சாப்பிடுவதற்கு முன்பு எலுமிச்சை சாறு பிழிந்து நன்கு கலந்து உடனே பரிமாறவும்!`,
+        textTanglish: `FINALLY: Saapidradhuku munnadi fresh lemon juice pizhinju, nalla mix panni odaney serve pannunga!`,
       },
     ];
   }
 
   const steps: RecipeStep[] = [
-    // Step 1: Prep main ingredient
     {
       text: isEgg
-        ? `Check eggs are fresh. If the dish needs boiled eggs, boil them 9 mins and peel; for scrambled/omelette, crack into a bowl and whisk lightly with a pinch of salt.`
-        : isNonVeg
-          ? `Wash ${starEn.toLowerCase()} well 2–3 times, drain excess water completely, and cut into even bite-sized pieces so every piece cooks at the same speed.`
-          : `Rinse ${starEn.toLowerCase()} thoroughly, drain all water, and cut into small even pieces so it cooks evenly without turning mushy.`,
+        ? `PREP FIRST (0 min): Keep eggs, chopped onion, tomato, and measured spices (${spiceEn.replace(/_/g, ' ')}) on a plate beside the stove.`
+        : `PREP FIRST (0 min): Wash & cut ${starEn.toLowerCase()} into even small pieces. Keep chopped onion, garlic, tomato, and spices (${spiceEn.replace(/_/g, ' ')}) ready beside the stove.`,
       textTa: isEgg
-        ? 'முட்டைகளை தயாராக எடுக்கவும். அவித்த முட்டை என்றால் 9 நிமிடம் வேகவைத்து தோல் உரிக்கவும்; பொரியல்/ஆம்லெட் என்றால் ஒரு கிண்ணத்தில் உடைத்து சிறிது உப்பு சேர்த்து அடித்து வைக்கவும்.'
-        : isNonVeg
-          ? `${starTa} நன்றாக 2–3 முறை கழுவி, தண்ணீரை முழுவதுமாக வடித்து, சமமான சிறிய துண்டுகளாக நறுக்கி வைக்கவும். அப்போதுதான் ஒரே நேரத்தில் நன்கு வேகும்.`
-          : `${starTa} நன்றாக கழுவி, தண்ணீரை வடித்து, ஒரே அளவிலான சிறிய துண்டுகளாக நறுக்கி வைக்கவும்.`,
+        ? `முதலில் தயார் (0 நிமி): முட்டை, நறுக்கிய வெங்காயம், தக்காளி மற்றும் மசாலாப் பொடிகளை அடுப்பின் அருகில் தட்டில் தயாராக வைக்கவும்.`
+        : `முதலில் தயார் (0 நிமி): ${starTa} நன்றாக கழுவி சிறிய துண்டுகளாக நறுக்கவும். வெங்காயம், பூண்டு, தக்காளி மற்றும் மசாலாக்களை அடுப்பின் அருகில் தயாராக வைக்கவும்.`,
       textTanglish: isEgg
-        ? 'Muttai ready ah eduthukonga. Boiled egg na 9 mins vega vachu thol urichu vainga; scramble/omelette na bowl la udachu konjam uppu pottu whisk pannunga.'
-        : isNonVeg
-          ? `${starTl} 2–3 thadava nalla kazhuvi, thanni full ah vadichittu, sama size chinna piece ah cut panni vainga — appo dhaan ella piece um equal ah vegum.`
-          : `${starTl} nalla kazhuvi, thanni vadichittu, ore size chinna piece ah cut panni vainga.`,
+        ? `FIRST PREP (0 min): Muttai, cut panna vengayam, thakkali & masala powders ellathaiyum stove pakkathula ready ah vainga.`
+        : `FIRST PREP (0 min): ${starTl} nalla kazhuvi chinna piece ah cut pannunga. Vengayam, poondu, thakkali & masala stove pakkathula ready ah vainga.`,
     },
-    // Step 2: Prep mise-en-place
     {
-      text: `Chop onion, tomato, garlic, and ginger finely. Keep all measured spice powders (${spiceEn.replace(/_/g, ' ')}, salt, chili/pepper) on a small plate beside the stove so nothing burns while cooking.`,
-      textTa: 'வெங்காயம், தக்காளி, பூண்டு, இஞ்சியை பொடியாக நறுக்கவும். சமையலின்போது கருகாமல் இருக்க, எல்லா மசாலாப் பொடிகளையும் உப்பையும் அடுப்பின் அருகில் ஒரு தட்டில் அளந்து வைக்கவும்.',
-      textTanglish: 'Vengayam, thakkali, poondu, inji ellathaiyum podiya cut pannunga. Cook pannumbodhu karugama irukka, ella masala podi & uppu stove pakkathula oru plate la ready ah eduthu vainga.',
-    },
-    // Step 3: Heat pan + oil
-    {
-      text: `Place a wide pan or kadai on MEDIUM flame. Add oil/butter/ghee and wait about 30 seconds until it turns warm and lightly shimmery (not smoking).`,
-      textTa: 'அகலமான வாணலி அல்லது கடாயை மிதமான தீயில் வைக்கவும். எண்ணெய் அல்லது வெண்ணெய்/நெய் ஊற்றி, புகை வராமல் லேசாக சூடாகும் வரை 30 விநாடி காத்திருக்கவும்.',
-      textTanglish: 'Oru agalamana pan illa kadaiyai MEDIUM flame la vainga. Ennai illa butter/nei oothi, pugai varama light ah soodaagura varai 30 seconds wait pannunga.',
+      text: `START (00:00 — Medium flame): Put oil / butter / ghee into a wide pan. Wait 30 seconds until it turns warm (no smoke).`,
+      textTa: `தொடக்கம் (00:00 — மிதமான தீ): வாணலியில் எண்ணெய் / வெண்ணெய் / நெய் ஊற்றி, புகை வராமல் சூடாகும் வரை 30 விநாடி காத்திருக்கவும்.`,
+      textTanglish: `START (00:00 — Medium flame): Pan la ennai / butter / nei oothunga. 30 seconds pugai varama soodaagura varai wait pannunga.`,
       timerSeconds: 30,
-      timerLabel: 'Warm oil',
-      timerLabelTa: 'எண்ணெய் சூடாக்கவும்',
-      timerLabelTanglish: 'Ennai soodu pannunga',
+      timerLabel: 'Wait 30s',
+      timerLabelTa: '30 விநாடி சூடாக்கவும்',
+      timerLabelTanglish: '30 sec wait pannunga',
     },
-    // Step 4: Temper aromatics / garlic
     {
-      text: `Add whole spices (if using), garlic, and ginger first. Stir gently for 45–60 seconds until you smell a rich aroma — keep heat on medium-low so garlic stays golden, never dark brown.`,
-      textTa: 'முதலில் தாளிப்பு பொருட்கள், பூண்டு மற்றும் இஞ்சியை சேர்க்கவும். பூண்டு கருகிவிடாமல் இருக்க குறைந்த தீயில் 45–60 விநாடி நல்ல மணம் வரும் வரை வதக்கவும்.',
-      textTanglish: 'First thaalippu porutkal, poondu & inji serunga. Poondu karugama irukka medium-low flame la 45–60 seconds nalla vaasanai vara varai vadhakkunga.',
+      text: `NEXT (After 30 sec): First drop garlic, ginger & whole spices. Stir for 1 minute on medium-low flame until fragrant (don't let garlic turn black).`,
+      textTa: `அடுத்து (30 விநாடி கழித்து): முதலில் பூண்டு, இஞ்சி மற்றும் தாளிப்பு பொருட்களை போடவும். 1 நிமிடம் குறைந்த தீயில் நல்ல மணம் வரும் வரை வதக்கவும்.`,
+      textTanglish: `NEXT (30 sec aprm): First poondu, inji & whole spices podunga. 1 min low-medium flame la nalla vaasanai vara varai vadhakkunga (karugama paarunga).`,
       timerSeconds: 60,
-      timerLabel: 'Sizzle aromatics',
-      timerLabelTa: 'பூண்டு இஞ்சி வதக்கவும்',
-      timerLabelTanglish: 'Aromatics vadhakkunga',
+      timerLabel: '1 min aromatics',
+      timerLabelTa: '1 நிமி வதக்கவும்',
+      timerLabelTanglish: '1 min vadhakkunga',
     },
-    // Step 5: Sauté onion
     {
-      text: `Add chopped onion with a tiny pinch of salt (salt pulls out moisture so onion cooks faster). Sauté 2–3 minutes until translucent and lightly golden.`,
-      textTa: 'நறுக்கிய வெங்காயத்துடன் ஒரு சிட்டிகை உப்பு சேர்த்து (உப்பு போட்டால் வெங்காயம் சீக்கிரம் வதங்கும்) கண்ணாடி போல பொன்னிறமாகும் வரை 2–3 நிமிடம் வதக்கவும்.',
-      textTanglish: 'Cut panna vengayathoda oru chinna pinch uppu serunga (appo seekiram soft aagum). 2–3 nimisham light golden colour vara varai vadhakkunga.',
+      text: `NEXT (After 1 min): Now add chopped onion + 1 tiny pinch of salt. Stir for 2 minutes until onion turns soft and glossy golden.`,
+      textTa: `அடுத்து (1 நிமி கழித்து): இப்போது வெங்காயம் + ஒரு சிட்டிகை உப்பு போடவும். 2 நிமிடம் மென்மையாகி பொன்னிறமாகும் வரை வதக்கவும்.`,
+      textTanglish: `NEXT (1 min aprm): Ippo cut panna vengayam + oru pinch uppu podunga. 2 mins soft & golden color vara varai vadhakkunga.`,
+      timerSeconds: 120,
+      timerLabel: '2 min onion',
+      timerLabelTa: '2 நிமி வெங்காயம்',
+      timerLabelTanglish: '2 min vengayam',
+    },
+    {
+      text: `NEXT (After 2 mins — LOW FLAME!): Lower heat FIRST, then put tomato, chili/turmeric powder & ${styleEn} spices (${spiceEn.replace(/_/g, ' ')}). Cook 2–3 mins until tomato turns mushy.`,
+      textTa: `அடுத்து (2 நிமி கழித்து — குறைந்த தீ!): முதலில் தீயை குறைக்கவும். பிறகு தக்காளி, மிளகாய்/மஞ்சள் தூள் மற்றும் ${styleTa} மசாலா போட்டு 2–3 நிமிடம் குழையும் வரை வதக்கவும்.`,
+      textTanglish: `NEXT (2 mins aprm — LOW FLAME!): First flame ah LOW pannunga. Aprm thakkali, milagai/manjal thool & ${styleTl} masala pottu 2–3 mins mushy ah cook pannunga.`,
       timerSeconds: 150,
-      timerLabel: 'Sauté onion',
-      timerLabelTa: 'வெங்காயம் வதக்கவும்',
-      timerLabelTanglish: 'Vengayam vadhakkunga',
+      timerLabel: '2.5 min masala',
+      timerLabelTa: '2½ நிமி மசாலா',
+      timerLabelTanglish: '2.5 min masala',
+      tip: 'Lowering flame before adding spice powders keeps color bright and stops bitter burning.',
+      tipTa: 'பொடி மசாலா போடும் முன் தீயை குறைத்தால் கசப்பு வராது, நிறமும் நன்றாக இருக்கும்.',
+      tipTanglish: 'Powder masala podradhuku munnadi flame low panna karugama bright color la varum.',
     },
-    // Step 6: Low flame spice rule!
-    {
-      text: `IMPORTANT: Lower flame to LOW before adding ${styleEn} spices (${spiceEn.replace(/_/g, ' ')}), chili/turmeric, and chopped tomato. Cook stirring 2–3 minutes until tomatoes turn soft and raw spice smell disappears.`,
-      textTa: `முக்கியம்: ${styleTa} மசாலா, மிளகாய்/மஞ்சள் தூள் மற்றும் தக்காளி சேர்ப்பதற்கு முன் தீயை குறைவாக வைக்கவும். தக்காளி நன்கு குழைந்து, பச்சை வாசனை போகும் வரை 2–3 நிமிடம் கிளறி வதக்கவும்.`,
-      textTanglish: `IMPORTANT: ${styleTl} masala, milagai/manjal thool & thakkali podradhuku munnadi flame ah LOW pannunga. Thakkali soft ah kuzhanju pachai vaasanai pora varai 2–3 mins vadhakkunga.`,
-      timerSeconds: 180,
-      timerLabel: 'Cook masala base',
-      timerLabelTa: 'மசாலா வதக்கவும்',
-      timerLabelTanglish: 'Masala vadhakkunga',
-      tip: 'Always lower heat before adding powdered spices so they never burn or turn bitter.',
-      tipTa: 'பொடி மசாலா சேர்க்கும்போது தீயை எப்போதும் குறைத்து வைத்தால் கசப்பு வராது.',
-      tipTanglish: 'Powder masala podumbodhu flame eppovum low la vacha kasappu varadhu.',
-    },
-    // Step 7: Cook main ingredient
     {
       text: isSoup
-        ? `Add ${starEn.toLowerCase()} and pour in water/broth. Bring to a gentle boil, then lower heat and simmer until ${starEn.toLowerCase()} is fully cooked and broth tastes rich.`
+        ? `NEXT (After masala): Put ${starEn.toLowerCase()} in FIRST, stir 1 min, then pour in water/broth and simmer ${mainMins} minutes until tender.`
         : isCrispFry
-          ? `Add ${starEn.toLowerCase()} and toss well to coat in masala. Cook uncovered on medium heat, stirring every 2 minutes, until edges turn golden and crispy.`
-          : `Add ${starEn.toLowerCase()} and mix gently so every piece is coated with masala. ${isNonVeg ? 'Cover with a lid and cook on medium-low heat until meat/seafood is juicy and fully cooked through.' : 'Add 2–3 tbsp water if the pan looks dry, cover with a lid, and cook until tender.'}`,
+          ? `NEXT (After masala): Add ${starEn.toLowerCase()} and toss well. Cook UNCOVERED ${mainMins} minutes, flipping every 2 minutes, until crispy golden.`
+          : `NEXT (After masala): Now add ${starEn.toLowerCase()}. Mix 1 minute, add 2–3 tbsp water if dry, COVER with lid, and cook ${mainMins} minutes until fully tender.`,
       textTa: isSoup
-        ? `${starTa} மற்றும் தேவையான தண்ணீர் ஊற்றி, ஒரு கொதி வந்ததும் தீயை குறைத்து நன்கு வேகும் வரை கொதிக்கவிடவும்.`
+        ? `அடுத்து: இப்போது ${starTa} சேர்த்து 1 நிமிடம் கிளறவும். பிறகு தண்ணீர் ஊற்றி ${mainMins} நிமிடம் நன்கு வேகும் வரை கொதிக்கவிடவும்.`
         : isCrispFry
-          ? `${starTa} சேர்த்து மசாலா எல்லா இடத்திலும் படும்படி பிரட்டவும். மூடாமல் மிதமான தீயில் 2 நிமிடத்திற்கு ஒருமுறை கிளறி, பொன்னிறமாக மொறுமொறுப்பாகும் வரை வறுக்கவும்.`
-          : `${starTa} சேர்த்து மசாலா நன்கு படும்படி கிளறவும். ${isNonVeg ? 'மூடி போட்டு மிதமான தீயில் நன்கு வேகும் வரை சமைக்கவும்.' : 'பாத்திரம் வறண்டு போனால் 2–3 டேபிள்ஸ்பூன் தண்ணீர் தெளித்து, மூடி போட்டு மென்மையாகும் வரை வேகவைக்கவும்.'}`,
+          ? `அடுத்து: ${starTa} சேர்த்து நன்கு பிரட்டவும். மூடாமல் ${mainMins} நிமிடம், 2 நிமிடத்திற்கு ஒருமுறை திருப்பி மொறுமொறுப்பாக வறுக்கவும்.`
+          : `அடுத்து: இப்போது ${starTa} போட்டு 1 நிமிடம் கிளறவும். வறண்டிருந்தால் 2–3 ஸ்பூன் தண்ணீர் தெளித்து, மூடி போட்டு ${mainMins} நிமிடம் நன்கு வேகவைக்கவும்.`,
       textTanglish: isSoup
-        ? `${starTl} & thevaiyana thanni oothi, oru kodhi vandhadhum flame low panni nalla vegura varai simmer pannunga.`
+        ? `NEXT: Ippo ${starTl} pottu 1 min mix pannunga. Aprm thanni oothi ${mainMins} mins nalla vegura varai boil/simmer pannunga.`
         : isCrispFry
-          ? `${starTl} serthu masala ella edathulayum padura mari mix pannunga. Moodama medium flame la 2 mins ku oru thadava kilarittu golden & crispy ah varunga.`
-          : `${starTl} serthu masala nalla coat aagura mari mix pannunga. ${isNonVeg ? 'Moodi pottu medium-low flame la juicy & full ah vegura varai cook pannunga.' : 'Pan dry ah irundha 2–3 tbsp thanni thelichittu, moodi pottu soft ah vegura varai cook pannunga.'}`,
+          ? `NEXT: ${starTl} pottu nalla coat pannunga. Lid moodama ${mainMins} mins, 2 mins ku oru thadava flip panni crispy ah fry pannunga.`
+          : `NEXT: Ippo ${starTl} pottu 1 min mix pannunga. Dry ah irundha 2–3 tbsp thanni thelichittu, moodi vachu ${mainMins} mins nalla vegura varai cook pannunga.`,
       timerSeconds: mainTimerSec,
       timerLabel: mainTimerEn,
       timerLabelTa: mainTimerTa,
@@ -200,74 +171,64 @@ export function buildClearSteps(inp: StepBuilderInput): RecipeStep[] {
     },
   ];
 
-  // Step 8: Format-specific finishing step
   if (isRiceMix) {
     steps.push({
-      text: 'Add cooled cooked rice (fluffed separately, not hot sticky rice). Toss gently from the bottom up on medium-high flame for 2 minutes so every grain absorbs flavor without breaking.',
-      textTa: 'ஆறிய, உதிரியான சாதத்தை சேர்க்கவும் (சூடான சாதம் சேர்த்தால் குழைந்துவிடும்). சாதம் உடையாமல் அடியிலிருந்து மேலாக 2 நிமிடம் மிதமான தீயில் மெதுவாக கிளறவும்.',
-      textTanglish: 'Aarina udhiriyaana saadham serunga (romba sooda irundha kuzhanjudum). Saadham udaiyama 2 mins medhuva keela irundhu mela toss pannunga.',
+      text: `NEXT (After ${mainMins} mins): Put cooled, fluffy cooked rice on top. Toss gently from bottom up for 2 minutes on medium flame.`,
+      textTa: `அடுத்து (${mainMins} நிமி கழித்து): ஆறிய உதிரியான சாதத்தை சேர்த்து, சாதம் உடையாமல் 2 நிமிடம் மெதுவாக கிளறவும்.`,
+      textTanglish: `NEXT (${mainMins} mins aprm): Aarina udhiri saadham pottu, udaiyama 2 mins medhuva keela irundhu mela toss pannunga.`,
       timerSeconds: 120,
-      timerLabel: 'Toss rice gently',
-      timerLabelTa: 'சாதம் கிளறவும்',
-      timerLabelTanglish: 'Saadham toss pannunga',
+      timerLabel: '2 min toss rice',
+      timerLabelTa: '2 நிமி சாதம் கிளறவும்',
+      timerLabelTanglish: '2 min rice toss',
     });
   } else if (isRawRicePot) {
     steps.push({
-      text: 'Add rinsed raw rice and measured water (usually 1 cup rice : 2 cups water). Stir once, cover tightly, and cook on LOW heat until water absorbs. Rest 5 minutes with lid closed before fluffing!',
-      textTa: 'கழுவிய அரிசி மற்றும் அளந்த தண்ணீர் (1 கப் அரிசிக்கு 2 கப் தண்ணீர்) சேர்த்து ஒருமுறை கிளறி மூடி வைக்கவும். குறைந்த தீயில் வேகவைத்து, அடுப்பை அணைத்த பின் 5 நிமிடம் மூடியபடியே வைக்கவும் — அப்போதுதான் உதிரியாக வரும்!',
-      textTanglish: 'Kazhuvina arisi & alandha thanni (1 cup arisikku 2 cup thanni) oothi oru thadava kilarittu tightly moodunga. Low flame la cook panni, off pannadhuku aprm 5 mins lid open pannama rest pannunga!',
+      text: `NEXT: Put washed raw rice + measured water (1 cup rice : 2 cups water). Cover tight on LOW heat until cooked, then REST 5 minutes covered before opening.`,
+      textTa: `அடுத்து: கழுவிய அரிசி + தண்ணீர் (1 கப் அரிசிக்கு 2 கப் தண்ணீர்) ஊற்றி மூடி குறைந்த தீயில் வேகவைக்கவும். வெந்ததும் 5 நிமிடம் திறக்காமல் அப்படியே விடவும்.`,
+      textTanglish: `NEXT: Kazhuvina arisi + thanni (1 cup arisi : 2 cup thanni) oothi tightly moodi low flame la cook pannunga. Off pannadhuku aprm 5 mins open pannama rest pannunga.`,
       timerSeconds: 300,
-      timerLabel: 'Rest covered',
-      timerLabelTa: '5 நிமிடம் மூடி வைக்கவும்',
-      timerLabelTanglish: '5 mins rest pannunga',
+      timerLabel: 'Rest 5 min',
+      timerLabelTa: '5 நிமி மூடி வைக்கவும்',
+      timerLabelTanglish: '5 min rest',
     });
   } else if (isNoodlesOrPasta) {
     steps.push({
-      text: 'Toss cooked noodles or pasta into the pan along with 2 tbsp reserved boiling water (that starchy water makes the sauce silky and cling to every strand!). Mix well on medium heat for 90 seconds.',
-      textTa: 'வேகவைத்த நூடுல்ஸ் அல்லது பாஸ்தாவை 2 டேபிள்ஸ்பூன் வேகவைத்த தண்ணீருடன் சேர்த்து 90 விநாடி நன்கு கிளறவும் — சாஸ் எல்லா இடத்திலும் நன்றாக ஒட்டும்!',
-      textTanglish: 'Vega vacha noodles illa pasta oda 2 tbsp boil panna thanni serthu 90 seconds mix pannunga — sauce silky ah ella edathulayum ottum!',
+      text: `NEXT: Put cooked noodles/pasta + 2 tbsp boiling water into the pan. Toss briskly for 90 seconds so the sauce coats every strand.`,
+      textTa: `அடுத்து: வேகவைத்த நூடுல்ஸ்/பாஸ்தா + 2 ஸ்பூன் சூடான தண்ணீர் சேர்த்து 90 விநாடி நன்கு கிளறவும்.`,
+      textTanglish: `NEXT: Boil panna noodles/pasta + 2 tbsp hot water pan la pottu 90 seconds nalla toss pannunga.`,
       timerSeconds: 90,
-      timerLabel: 'Coat sauce',
-      timerLabelTa: 'சாஸ் கலக்கவும்',
-      timerLabelTanglish: 'Sauce mix pannunga',
+      timerLabel: '90s sauce toss',
+      timerLabelTa: '90 விநாடி கிளறவும்',
+      timerLabelTanglish: '90 sec toss',
     });
   } else if (isWrapOrToast) {
     steps.push({
-      text: 'Fill your bread/chapati evenly with the cooked stuffing. Toast on a hot lightly buttered tawa pressing gently with a spatula until golden crisp on both sides.',
-      textTa: 'தயார் செய்த மசாலாவை பிரெட் அல்லது சப்பாத்தியில் சமமாக வைக்கவும். லேசாக வெண்ணெய் தடவிய சூடான தவாவில் வைத்து, இருபுறமும் பொன்னிறமாக மொறுமொறுப்பாக சுட்டு எடுக்கவும்.',
-      textTanglish: 'Ready panna masalavai bread illa chapati la equal ah vainga. Butter thadaviya soodana tawa la rendu pakkamum golden crisp ah toast pannunga.',
+      text: `NEXT: Spoon filling into bread/chapati and toast 2 minutes per side on a lightly buttered tawa until golden crisp.`,
+      textTa: `அடுத்து: மசாலாவை பிரெட்/சப்பாத்தியில் வைத்து, வெண்ணெய் தடவிய தவாவில் இருபுறமும் தலா 2 நிமிடம் பொன்னிறமாக சுடவும்.`,
+      textTanglish: `NEXT: Stuffing ah bread/chapati la vachu, butter tawa la rendu pakkamum 2 mins golden crisp ah toast pannunga.`,
       timerSeconds: 120,
-      timerLabel: 'Toast crispy',
-      timerLabelTa: 'மொறுமொறுப்பாக சுடவும்',
-      timerLabelTanglish: 'Crisp toast pannunga',
+      timerLabel: '2 min toast',
+      timerLabelTa: '2 நிமி டோஸ்ட்',
+      timerLabelTanglish: '2 min toast',
     });
   }
 
-  // Step 10: Check doneness visually before turning off flame
   steps.push({
     text: isNonVeg
-      ? `Check doneness: cut the thickest piece of ${starEn.toLowerCase()} with a spoon — it should split easily and look fully cooked inside (no raw pink center). If still firm, cover and cook 2–3 minutes more.`
-      : `Check doneness: press one piece of ${starEn.toLowerCase()} with the back of a spoon — it should feel tender and cooked through. If still firm, splash 1–2 tbsp water, cover, and cook 2 minutes more.`,
+      ? `CHECK FIRST: Cut the biggest piece with a spoon — if soft and cooked inside (no pink center), you're ready! Otherwise cover 2 more minutes.`
+      : `CHECK FIRST: Press one piece gently with a spoon — if soft and tender, turn off heat! If still hard, splash 1 tbsp water and cook 2 more minutes.`,
     textTa: isNonVeg
-      ? `வெந்துவிட்டதா எனச் சரிபார்க்கவும்: ${starTa} துண்டை கரண்டியால் அழுத்திப் பார்க்கவும் — எளிதாக பிரிந்து, உள்ளேயும் நன்கு வெந்திருக்க வேண்டும். இல்லையெனில் மேலும் 2–3 நிமிடம் மூடி வேகவைக்கவும்.`
-      : `வெந்துவிட்டதா எனச் சரிபார்க்கவும்: ${starTa} ஒரு துண்டை கரண்டியால் நசுக்கிப் பார்க்கவும் — மென்மையாக வெந்திருக்க வேண்டும். கடினமாக இருந்தால் 1–2 டேபிள்ஸ்பூன் தண்ணீர் தெளித்து மேலும் 2 நிமிடம் வேகவைக்கவும்.`,
+      ? `சரிபார்க்கவும்: பெரிய துண்டை கரண்டியால் பிரித்துப் பார்க்கவும் — உள்ளேயும் நன்கு வெந்திருந்தால் போதும்! இல்லையென்றால் 2 நிமிடம் கூடுதலாக வேகவைக்கவும்.`
+      : `சரிபார்க்கவும்: ஒரு துண்டை கரண்டியால் அழுத்திப் பார்க்கவும் — மென்மையாக இருந்தால் அடுப்பை அணைக்கலாம்! இல்லையெனில் 2 நிமிடம் வேகவைக்கவும்.`,
     textTanglish: isNonVeg
-      ? `Vendhurukka nu check pannunga: ${starTl} periya piece ah spoon la light ah press panni paarunga — easy ah cut aagi ulleyum nalla vendhirukkanum. Illa na 2–3 mins moodi cook pannunga.`
-      : `Vendhurukka nu check pannunga: ${starTl} oru piece ah spoon pinpakkam vachu press pannunga — soft ah irukkanum. Hard ah irundha 1–2 tbsp thanni thelichittu 2 mins moodi cook pannunga.`,
+      ? `CHECK FIRST: Periya piece ah spoon la cut panni paarunga — ulleyum nalla vendhurundha ready! Illa na innum 2 mins moodi cook pannunga.`
+      : `CHECK FIRST: Oru piece ah spoon la press panni paarunga — soft ah irundha ready! Hard ah irundha 1 tbsp thanni thelichittu 2 mins cook pannunga.`,
   });
 
-  // Step 11: Taste & balance
   steps.push({
-    text: 'Taste a small spoon now and balance flavor: add a pinch of salt if flat, a splash of hot water if gravy is too thick, or a squeeze of lemon AFTER turning off the heat.',
-    textTa: 'இப்போது சிறிது சுவைத்துப் பாருங்கள்: உப்பு குறைந்தால் சிறிது சேர்க்கவும்; குழம்பு கெட்டியாக இருந்தால் சுடுதண்ணீர் சேர்க்கவும்; எலுமிச்சை சாறை எப்போதும் அடுப்பை அணைத்த பின்னரே பிழியவும்.',
-    textTanglish: 'Ippo konjam taste paathu balance pannunga: uppu kammiya irundha konjam serunga, gravy thick ah irundha hot water oothunga, lemon juice stove off pannadhuku aprm pizhiyunga.',
-  });
-
-  // Step 12: Finish & serve
-  steps.push({
-    text: 'Turn off the stove, scatter fresh coriander/herbs on top, and serve piping hot right away for the best flavor and texture!',
-    textTa: 'அடுப்பை அணைத்து, மேலே நறுக்கிய கொத்தமல்லி தூவி, சூடாக இருக்கும்போதே பரிமாறவும் — சுவையும் மணமும் அட்டகாசமாக இருக்கும்!',
-    textTanglish: 'Stove off pannitu, mela fresh kothamalli thoovi, sooda irukkumbodhey serve pannunga — taste & vaasanai super ah irukkum!',
+    text: `FINALLY (Off-heat): Turn off stove. Taste for salt, squeeze fresh lemon if desired, garnish with coriander, and serve hot!`,
+    textTa: `கடைசியாக: அடுப்பை அணைக்கவும்! உப்பு சரிபார்த்து, விரும்பினால் எலுமிச்சை சாறு பிழிந்து, கொத்தமல்லி தூவி சூடாகப் பரிமாறவும்!`,
+    textTanglish: `FINALLY (Stove off): Stove off pannunga! Uppu check panni, venum na lemon pizhinju, kothamalli thoovi sooda serve pannunga!`,
   });
 
   return steps;

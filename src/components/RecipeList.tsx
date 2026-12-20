@@ -36,13 +36,30 @@ export function RecipeList({
 }: RecipeListProps) {
   const [filter, setFilter] = useState<QuickFilter>('all');
   const [diet, setDiet] = useState<'all' | DietType>(defaultDiet);
+  const [cuisine, setCuisine] = useState<string>('');
   const [search, setSearch] = useState('');
   const [showAllPartial, setShowAllPartial] = useState(false);
   const [visibleCount, setVisibleCount] = useState(30);
 
   useEffect(() => {
     setVisibleCount(30);
-  }, [filter, diet, search, showAllPartial]);
+  }, [filter, diet, cuisine, search, showAllPartial]);
+
+  const WORLD_PILLS = [
+    { id: '', en: 'All World', ta: 'எல்லாம்', tl: 'All' },
+    { id: 'south indian', en: 'South Indian', ta: 'தென்னிந்தியா', tl: 'South Indian' },
+    { id: 'north indian', en: 'North Indian', ta: 'வட இந்தியா', tl: 'North Indian' },
+    { id: 'bengali', en: 'Bengali', ta: 'பெங்காலி', tl: 'Bengali' },
+    { id: 'chinese', en: 'Chinese', ta: 'சைனீஸ்', tl: 'Chinese' },
+    { id: 'japanese', en: 'Japanese', ta: 'ஜப்பானீஸ்', tl: 'Japanese' },
+    { id: 'korean', en: 'Korean', ta: 'கொரியன்', tl: 'Korean' },
+    { id: 'thai', en: 'Thai', ta: 'தாய்', tl: 'Thai' },
+    { id: 'italian', en: 'Italian', ta: 'இத்தாலியன்', tl: 'Italian' },
+    { id: 'french', en: 'French', ta: 'பிரெஞ்சு', tl: 'French' },
+    { id: 'american', en: 'American', ta: 'அமெரிக்கன்', tl: 'American' },
+    { id: 'mexican', en: 'Mexican', ta: 'மெக்சிகன்', tl: 'Mexican' },
+    { id: 'turkish', en: 'Turkish', ta: 'துருக்கிஷ்', tl: 'Turkish' },
+  ];
 
   const FILTERS: { id: QuickFilter; label: string }[] = [
     { id: 'all', label: t.filterAll },
@@ -66,30 +83,43 @@ export function RecipeList({
 
   const hasFridgeSelection = selectedCount > 0;
 
+  const effectiveQuery = useMemo(
+    () => [cuisine, search.trim()].filter(Boolean).join(' ').trim(),
+    [cuisine, search],
+  );
+
   const worldHits = useMemo(() => {
     if (filter !== 'all' && filter !== 'ready' && filter !== 'one_away' && filter !== 'quick15') return [];
-    const w = queryWorldRecipes(selectedIds, pantryIds, search, diet, 45);
-    const f = queryFusionRecipes(selectedIds, pantryIds, search, diet, 30);
-    const m = queryMillionRecipes(selectedIds, pantryIds, search, diet, 45);
+    const w = queryWorldRecipes(selectedIds, pantryIds, effectiveQuery, diet, cuisine ? 60 : 40);
+    const f = queryFusionRecipes(selectedIds, pantryIds, effectiveQuery, diet, cuisine ? 20 : 25);
+    const m = queryMillionRecipes(selectedIds, pantryIds, effectiveQuery, diet, cuisine ? 60 : 40);
     return [...m, ...w, ...f];
-  }, [selectedIds, pantryIds, search, diet, filter]);
+  }, [selectedIds, pantryIds, effectiveQuery, cuisine, diet, filter]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    const core = results.filter((r) => {
-      if (diet !== 'all' && r.recipe.diet !== diet) return false;
-      if (q) {
-        const hay = `${r.recipe.title} ${r.recipe.titleTa ?? ''} ${r.recipe.titleTanglish ?? ''} ${r.recipe.subtitle}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      if (filter === 'ready') return r.tier === 'ready';
-      if (filter === 'one_away') return r.tier === 'one_away';
-      if (filter === 'quick15') return r.totalMinutes <= 15;
-      if (filter !== 'all') return r.recipe.categories.includes(filter);
+    const core = cuisine
+      ? results.filter((r) => {
+          if (diet !== 'all' && r.recipe.diet !== diet) return false;
+          const hay = `${r.recipe.title} ${r.recipe.titleTa ?? ''} ${r.recipe.titleTanglish ?? ''} ${r.recipe.subtitle} ${r.recipe.categories.join(' ')}`.toLowerCase();
+          if (cuisine === 'south indian') return r.recipe.categories.includes('tamil') && (!q || hay.includes(q));
+          if (cuisine === 'north indian') return r.recipe.categories.includes('comfort') && !r.recipe.categories.includes('tamil') && (!q || hay.includes(q));
+          return hay.includes(cuisine) && (!q || hay.includes(q));
+        })
+      : results.filter((r) => {
+          if (diet !== 'all' && r.recipe.diet !== diet) return false;
+          if (q) {
+            const hay = `${r.recipe.title} ${r.recipe.titleTa ?? ''} ${r.recipe.titleTanglish ?? ''} ${r.recipe.subtitle}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          if (filter === 'ready') return r.tier === 'ready';
+          if (filter === 'one_away') return r.tier === 'one_away';
+          if (filter === 'quick15') return r.totalMinutes <= 15;
+          if (filter !== 'all') return r.recipe.categories.includes(filter);
 
-      if (hasFridgeSelection && !showAllPartial && !q && r.tier === 'partial') return false;
-      return true;
-    });
+          if (hasFridgeSelection && !showAllPartial && !q && r.tier === 'partial') return false;
+          return true;
+        });
 
     const filteredWorld = worldHits.filter((r) => {
       if (filter === 'ready') return r.tier === 'ready';
@@ -98,8 +128,8 @@ export function RecipeList({
       return true;
     });
 
-    return q ? [...filteredWorld, ...core] : [...core, ...filteredWorld];
-  }, [results, worldHits, filter, diet, search, hasFridgeSelection, showAllPartial]);
+    return q || cuisine ? [...filteredWorld, ...core] : [...core, ...filteredWorld];
+  }, [results, worldHits, filter, diet, cuisine, search, hasFridgeSelection, showAllPartial]);
 
   const totalCatalogCount =
     results.length + WORLD_RECIPE_COUNT + FUSION_RECIPE_COUNT + MILLION_EXTRA_COUNT;
@@ -200,6 +230,29 @@ export function RecipeList({
         })}
       </div>
 
+      {/* World Cuisine Category Rail */}
+      <div className="no-scrollbar -mx-4 mb-2 flex gap-1.5 overflow-x-auto px-4 pb-1" role="group" aria-label="World cuisines">
+        {WORLD_PILLS.map((wp) => {
+          const active = cuisine === wp.id;
+          return (
+            <button
+              key={wp.id || 'all-world'}
+              type="button"
+              onClick={() => setCuisine(wp.id)}
+              aria-pressed={active}
+              className="shrink-0 rounded-full border px-3 py-1.5 text-[11.5px] font-bold transition"
+              style={{
+                backgroundColor: active ? 'var(--status-ready)' : 'var(--bg-surface)',
+                borderColor: active ? 'var(--status-ready)' : 'var(--border-subtle)',
+                color: active ? '#FFFFFF' : 'var(--ink-primary)',
+              }}
+            >
+              {lang === 'ta' ? wp.ta : lang === 'tanglish' ? wp.tl : wp.en}
+            </button>
+          );
+        })}
+      </div>
+
       <div className="no-scrollbar -mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1">
         {FILTERS.map((f) => {
           const active = filter === f.id;
@@ -238,6 +291,7 @@ export function RecipeList({
               onClick={() => {
                 setFilter('all');
                 setDiet('all');
+                setCuisine('');
                 setShowAllPartial(true);
               }}
               className="rounded-full px-4 py-2 text-[13px] font-bold text-white"

@@ -30,15 +30,17 @@ const PREFERRED_FEMALE_EN = [
   'swara',
   'aria',
   'jenny',
-  'samantha',
   'ava',
   'emma',
+  'samantha',
   'sonia',
   'libby',
   'heera',
   'veena',
   'kavya',
   'priya',
+  'ananya',
+  'divya',
   'google uk english female',
   'karen',
   'moira',
@@ -160,18 +162,18 @@ export function useVoiceChef(
   });
   const [pitch, setPitchState] = useState<number>(() => {
     try {
-      const saved = Number(window.localStorage.getItem('f2f_voice_pitch'));
-      return Number.isFinite(saved) && saved >= 0.7 && saved <= 1.4 ? saved : 1.04;
+      const saved = Number(window.localStorage.getItem('f2f_voice_pitch_v2'));
+      return Number.isFinite(saved) && saved >= 0.7 && saved <= 1.4 ? saved : 1.14;
     } catch {
-      return 1.04;
+      return 1.14;
     }
   });
   const [rate, setRateState] = useState<number>(() => {
     try {
-      const saved = Number(window.localStorage.getItem('f2f_voice_rate'));
-      return Number.isFinite(saved) && saved >= 0.7 && saved <= 1.3 ? saved : 0.95;
+      const saved = Number(window.localStorage.getItem('f2f_voice_rate_v2'));
+      return Number.isFinite(saved) && saved >= 0.7 && saved <= 1.3 ? saved : 0.99;
     } catch {
-      return 0.95;
+      return 0.99;
     }
   });
   const [voiceName, setVoiceName] = useState('Natural Female Voice');
@@ -194,7 +196,7 @@ export function useVoiceChef(
   const setPitch = useCallback((p: number) => {
     setPitchState(p);
     try {
-      window.localStorage.setItem('f2f_voice_pitch', String(p));
+      window.localStorage.setItem('f2f_voice_pitch_v2', String(p));
     } catch {
       // ignore
     }
@@ -203,7 +205,7 @@ export function useVoiceChef(
   const setRate = useCallback((r: number) => {
     setRateState(r);
     try {
-      window.localStorage.setItem('f2f_voice_rate', String(r));
+      window.localStorage.setItem('f2f_voice_rate_v2', String(r));
     } catch {
       // ignore
     }

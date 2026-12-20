@@ -1,5 +1,5 @@
 import { Search, X } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { DietType, MatchResult, QuickFilter } from '../types/recipe';
 import { RecipeCard } from './RecipeCard';
 
@@ -46,6 +46,11 @@ export function RecipeList({
   const [diet, setDiet] = useState<'all' | DietType>(defaultDiet);
   const [search, setSearch] = useState('');
   const [showAllPartial, setShowAllPartial] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(30);
+
+  useEffect(() => {
+    setVisibleCount(30);
+  }, [filter, diet, search, showAllPartial]);
 
   const hasFridgeSelection = selectedCount > 0;
 
@@ -230,7 +235,7 @@ export function RecipeList({
         </div>
       ) : (
         <div className="space-y-3">
-          {filtered.map((result) => (
+          {filtered.slice(0, visibleCount).map((result) => (
             <RecipeCard
               key={result.recipe.id}
               result={result}
@@ -241,7 +246,22 @@ export function RecipeList({
             />
           ))}
 
-          {hiddenPartialCount > 0 && (
+          {filtered.length > visibleCount && (
+            <button
+              type="button"
+              onClick={() => setVisibleCount((c) => c + 30)}
+              className="mt-2 w-full rounded-2xl border py-3 text-[13.5px] font-bold transition active:scale-[0.99]"
+              style={{
+                borderColor: 'var(--accent-primary)',
+                color: 'var(--accent-primary)',
+                backgroundColor: 'var(--accent-primary-soft)',
+              }}
+            >
+              Load {Math.min(30, filtered.length - visibleCount)} more ({filtered.length - visibleCount} remaining)
+            </button>
+          )}
+
+          {hiddenPartialCount > 0 && visibleCount >= filtered.length && (
             <button
               type="button"
               onClick={() => setShowAllPartial(true)}

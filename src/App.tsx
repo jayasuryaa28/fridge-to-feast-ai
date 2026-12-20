@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { BottomNav } from './components/BottomNav';
+import { BrandLogo } from './components/BrandLogo';
 import { CookMode } from './components/CookMode';
 import { FridgePicker } from './components/FridgePicker';
 import { MasalaView } from './components/MasalaView';
@@ -155,9 +156,9 @@ export default function App() {
         }}
       >
         <div className="mx-auto flex max-w-lg items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5">
-            <span className="text-lg" aria-hidden="true">🍲</span>
-            <span className="text-[13.5px] font-extrabold tracking-tight" style={{ color: 'var(--ink-primary)' }}>
+          <div className="flex items-center gap-2">
+            <BrandLogo size={28} />
+            <span className="text-[14px] font-extrabold tracking-tight" style={{ color: 'var(--ink-primary)' }}>
               Fridge to Feast
             </span>
           </div>

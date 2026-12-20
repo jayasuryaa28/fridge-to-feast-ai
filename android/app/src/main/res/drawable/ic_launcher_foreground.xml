@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="128"
+    android:viewportHeight="128">
+    <group
+        android:scaleX="0.72"
+        android:scaleY="0.72"
+        android:translateX="18"
+        android:translateY="18">
+        <!-- Flame / Steam -->
+        <path
+            android:fillColor="#FEF08A"
+            android:pathData="M55,58C43,51 41,37 52,24C51,35 61,38 61,48C61,52 58.5,55.5 55,58Z" />
+        <path
+            android:fillColor="#FFE8C2"
+            android:pathData="M40,58C35,52 35,44 41,39C40,45 45,48 45,53C45,55.2 43.2,57 40,58Z" />
+        <!-- Curry Leaf -->
+        <path
+            android:fillColor="#4ADE80"
+            android:pathData="M65,55C65,37 78,24 94,22C93,39 81,53 65,55Z" />
+        <path
+            android:strokeColor="#ECFDF5"
+            android:strokeWidth="2.4"
+            android:strokeLineCap="round"
+            android:pathData="M66,54C73,45 81,36 89,27" />
+        <!-- Cooking Pot Rim -->
+        <path
+            android:fillColor="#FFF8EE"
+            android:pathData="M22,65C22,61.5 24.8,59 28.5,59H99.5C103.2,59 106,61.5 106,65C106,67.5 104,69 101.5,69H26.5C24,69 22,67.5 22,65Z" />
+        <!-- Pot Bowl -->
+        <path
+            android:fillColor="#FFF3E0"
+            android:pathData="M30,69H98C98,89.5 82.8,103 64,103C45.2,103 30,89.5 30,69Z" />
+        <!-- Culinary AI Spark -->
+        <path
+            android:fillColor="#C95B12"
+            android:pathData="M64,74L67.3,82.7L76,86L67.3,89.3L64,98L60.7,89.3L52,86L60.7,82.7L64,74Z" />
+        <path
+            android:fillColor="#E67A28"
+            android:pathData="M80,74.8a2.2,2.2 0 1,0 0,4.4a2.2,2.2 0 1,0 0,-4.4z" />
+    </group>
+</vector>

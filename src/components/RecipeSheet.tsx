@@ -11,7 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { getRecipeSubtitle, getRecipeTitle } from '../i18n/recipeText';
+import { getRecipeSubtitle, getRecipeTitle, getStepText } from '../i18n/recipeText';
 import type { AppLanguage, UIStrings } from '../i18n/ui';
 import type { IngredientMatchStatus, MatchResult } from '../types/recipe';
 import { formatScaledAmount } from '../utils/scale';
@@ -337,7 +337,7 @@ export function RecipeSheet({
                   >
                     {idx + 1}
                   </span>
-                  <span>{step.text}</span>
+                  <span>{getStepText(step, lang)}</span>
                 </li>
               ))}
             </ol>

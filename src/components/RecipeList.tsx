@@ -1,5 +1,6 @@
 import { Search, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
+import { WORLD_RECIPE_COUNT, queryWorldRecipes } from '../data/recipes_world_100k';
 import type { AppLanguage, UIStrings } from '../i18n/ui';
 import type { DietType, MatchResult, QuickFilter } from '../types/recipe';
 import { RecipeCard } from './RecipeCard';
@@ -7,6 +8,8 @@ import { RecipeCard } from './RecipeCard';
 interface RecipeListProps {
   results: MatchResult[];
   savedIds: Set<string>;
+  selectedIds: Set<string>;
+  pantryIds: Set<string>;
   selectedCount: number;
   defaultDiet: 'all' | DietType;
   onOpenRecipe: (result: MatchResult) => void;
@@ -19,6 +22,8 @@ interface RecipeListProps {
 export function RecipeList({
   results,
   savedIds,
+  selectedIds,
+  pantryIds,
   selectedCount,
   defaultDiet,
   onOpenRecipe,
@@ -59,9 +64,14 @@ export function RecipeList({
 
   const hasFridgeSelection = selectedCount > 0;
 
+  const worldHits = useMemo(() => {
+    if (filter !== 'all' && filter !== 'ready' && filter !== 'one_away' && filter !== 'quick15') return [];
+    return queryWorldRecipes(selectedIds, pantryIds, search, diet, 90);
+  }, [selectedIds, pantryIds, search, diet, filter]);
+
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return results.filter((r) => {
+    const core = results.filter((r) => {
       if (diet !== 'all' && r.recipe.diet !== diet) return false;
       if (q) {
         const hay = `${r.recipe.title} ${r.recipe.titleTa ?? ''} ${r.recipe.titleTanglish ?? ''} ${r.recipe.subtitle}`.toLowerCase();
@@ -75,7 +85,18 @@ export function RecipeList({
       if (hasFridgeSelection && !showAllPartial && !q && r.tier === 'partial') return false;
       return true;
     });
-  }, [results, filter, diet, search, hasFridgeSelection, showAllPartial]);
+
+    const filteredWorld = worldHits.filter((r) => {
+      if (filter === 'ready') return r.tier === 'ready';
+      if (filter === 'one_away') return r.tier === 'one_away';
+      if (filter === 'quick15') return r.totalMinutes <= 15;
+      return true;
+    });
+
+    return q ? [...filteredWorld, ...core] : [...core, ...filteredWorld];
+  }, [results, worldHits, filter, diet, search, hasFridgeSelection, showAllPartial]);
+
+  const totalCatalogCount = results.length + WORLD_RECIPE_COUNT;
 
   const hiddenPartialCount = useMemo(() => {
     if (!hasFridgeSelection || filter !== 'all' || search.trim() || showAllPartial) return 0;
@@ -97,8 +118,8 @@ export function RecipeList({
           </h1>
           <p className="text-[13px] tabular-nums" style={{ color: 'var(--ink-secondary)' }} aria-live="polite">
             {hasFridgeSelection
-              ? `${readyCount.toLocaleString()} ${t.filterReady.toLowerCase()} · ${oneAwayCount.toLocaleString()} ${t.filterOneAway.toLowerCase()}`
-              : `${results.length.toLocaleString()} recipes (EN · தமிழ் · Tanglish)`}
+              ? `${readyCount.toLocaleString()} ${t.filterReady.toLowerCase()} · ${oneAwayCount.toLocaleString()} ${t.filterOneAway.toLowerCase()} · ${totalCatalogCount.toLocaleString()} total`
+              : `${totalCatalogCount.toLocaleString()} recipes (India · World · EN/தமிழ்/Tanglish)`}
           </p>
         </div>
         <button

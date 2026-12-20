@@ -11,7 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { useState } from 'react';
-import { getRecipeTitle } from '../i18n/recipeText';
+import { getRecipeTitle, getStepText, getStepTip, getTimerLabel } from '../i18n/recipeText';
 import type { AppLanguage, UIStrings } from '../i18n/ui';
 import { useTimer } from '../hooks/useTimer';
 import { useWakeLock } from '../hooks/useWakeLock';
@@ -176,7 +176,7 @@ export function CookMode({ result, servings, isSaved, lang, t, onExit, onToggleS
               className="mt-4 text-[21px] font-semibold leading-[1.45]"
               style={{ color: 'var(--ink-primary)' }}
             >
-              {step.text}
+              {getStepText(step, lang)}
             </p>
 
             {step.tip && (
@@ -184,7 +184,7 @@ export function CookMode({ result, servings, isSaved, lang, t, onExit, onToggleS
                 className="mt-4 rounded-xl p-3 text-[13.5px] font-medium"
                 style={{ backgroundColor: 'var(--bg-muted)', color: 'var(--ink-secondary)' }}
               >
-                💡 <strong>Tip:</strong> {step.tip}
+                💡 <strong>Tip:</strong> {getStepTip(step, lang)}
               </p>
             )}
 
@@ -194,7 +194,7 @@ export function CookMode({ result, servings, isSaved, lang, t, onExit, onToggleS
                 onClick={() =>
                   startTimer(
                     `${recipe.id}-${stepIdx}`,
-                    step.timerLabel ?? `Step ${stepIdx + 1} timer`,
+                    getTimerLabel(step, lang),
                     step.timerSeconds!,
                   )
                 }
@@ -207,7 +207,7 @@ export function CookMode({ result, servings, isSaved, lang, t, onExit, onToggleS
               >
                 <Timer className="h-5 w-5" />
                 <span>
-                  Start {step.timerLabel ?? 'timer'} ({formatDuration(step.timerSeconds)})
+                  {getTimerLabel(step, lang)} ({formatDuration(step.timerSeconds)})
                 </span>
               </button>
             )}

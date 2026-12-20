@@ -494,10 +494,34 @@ export function generate10kRecipes(): Recipe[] {
           baseServings: 2,
           ingredients,
           steps: [
-            { text: `Prep ${star.en.toLowerCase()} cleanly and gather your ${s.en} spice blend (${s.spice.replace(/_/g, ' ')}).` },
-            { text: 'Heat oil/ghee in a pan on medium flame. Temper aromatics and sauté until golden and fragrant.', timerSeconds: 120, timerLabel: 'Sauté aromatics' },
-            { text: `Add ${star.en.toLowerCase()} with remaining core ingredients. Cook until tender and well coated.`, timerSeconds: f.timerSec, timerLabel: f.timerLabel },
-            { text: 'Adjust salt and spice, garnish fresh, and serve piping hot!' },
+            {
+              text: `Prep ${star.en.toLowerCase()} cleanly and gather your ${s.en} spice blend (${s.spice.replace(/_/g, ' ')}).`,
+              textTa: `${star.ta} நன்றாக கழுவி நறுக்கி, ${s.ta} மசாலாப் பொருட்களை தயாராக எடுத்து வைக்கவும்.`,
+              textTanglish: `${star.tl} nalla clean panni cut panni, ${s.tl} masala porutkalai ready ah eduthu vainga.`,
+            },
+            {
+              text: 'Heat oil/ghee in a pan on medium flame. Temper aromatics and sauté until golden and fragrant.',
+              textTa: 'வாணலியில் எண்ணெய் அல்லது நெய் சூடாக்கி, நறுமணப் பொருட்களை சேர்த்து பொன்னிறமாக வதக்கவும்.',
+              textTanglish: 'Pan la ennai illa nei soodu panni, aromatics ah golden aagura varai vadhakkunga.',
+              timerSeconds: 120,
+              timerLabel: 'Sauté aromatics',
+              timerLabelTa: 'வதக்கவும்',
+              timerLabelTanglish: 'Vadhakkunga',
+            },
+            {
+              text: `Add ${star.en.toLowerCase()} with remaining core ingredients. Cook until tender and well coated.`,
+              textTa: `${star.ta} மற்றும் மீதமுள்ள முக்கிய பொருட்களை சேர்த்து நன்கு வேகும் வரை சமைக்கவும்.`,
+              textTanglish: `${star.tl} & meedhi porutkalai serthu, nalla vegura varai cook pannunga.`,
+              timerSeconds: f.timerSec,
+              timerLabel: f.timerLabel,
+              timerLabelTa: `${f.ta} சமைக்கவும்`,
+              timerLabelTanglish: `${f.tl} cook pannunga`,
+            },
+            {
+              text: 'Adjust salt and spice, garnish fresh, and serve piping hot!',
+              textTa: 'உப்பு மற்றும் காரம் சரிபார்த்து, கொத்தமல்லி தூவி சூடாகப் பரிமாறவும்!',
+              textTanglish: 'Uppu & kaaram check panni, fresh ah garnish panni sooda serve pannunga!',
+            },
           ],
         });
       }

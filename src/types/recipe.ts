@@ -49,9 +49,15 @@ export interface RecipeIngredient {
 
 export interface RecipeStep {
   text: string;
+  textTa?: string;
+  textTanglish?: string;
   timerSeconds?: number;
   timerLabel?: string;
+  timerLabelTa?: string;
+  timerLabelTanglish?: string;
   tip?: string;
+  tipTa?: string;
+  tipTanglish?: string;
 }
 
 export interface Recipe {

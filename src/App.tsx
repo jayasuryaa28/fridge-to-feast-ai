@@ -8,10 +8,11 @@ import { RecipeSheet } from './components/RecipeSheet';
 import { SavedView } from './components/SavedView';
 import { DEFAULT_STAPLE_IDS } from './data/ingredients';
 import { RECIPES } from './data/recipes';
+import { getWorldRecipeById } from './data/recipes_world_100k';
 import { useLocalStorage } from './hooks/useLocalStorage';
 import { LANGUAGE_OPTIONS, UI_STRINGS, type AppLanguage } from './i18n/ui';
 import type { ActiveTab, DietType, MatchResult } from './types/recipe';
-import { matchAllRecipes } from './utils/matcher';
+import { matchAllRecipes, matchRecipe } from './utils/matcher';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<ActiveTab>('fridge');
@@ -42,13 +43,13 @@ export default function App() {
     [selectedIds, pantryIds],
   );
 
-  // Support deep-link URLs like #recipe/lemon-rice shared on WhatsApp
+  // Support deep-link URLs like #recipe/lemon-rice or #recipe/w100k-0-0-0 shared on WhatsApp
   useEffect(() => {
     const syncFromHash = () => {
       const hash = window.location.hash;
       if (hash.startsWith('#recipe/')) {
         const id = hash.slice('#recipe/'.length);
-        if (RECIPES.some((r) => r.id === id)) {
+        if (RECIPES.some((r) => r.id === id) || getWorldRecipeById(id) !== null) {
           setOpenRecipeId(id);
         }
       }
@@ -68,18 +69,32 @@ export default function App() {
     [matchedResults, selectedIds.size],
   );
 
-  const openResult = useMemo(
-    () => (openRecipeId ? matchedResults.find((r) => r.recipe.id === openRecipeId) ?? null : null),
-    [openRecipeId, matchedResults],
-  );
+  const openResult = useMemo(() => {
+    if (!openRecipeId) return null;
+    const core = matchedResults.find((r) => r.recipe.id === openRecipeId);
+    if (core) return core;
+    const world = getWorldRecipeById(openRecipeId);
+    return world ? matchRecipe(world, selectedIds, pantryIds) : null;
+  }, [openRecipeId, matchedResults, selectedIds, pantryIds]);
 
-  const cookResult = useMemo(
-    () =>
-      cookingSession
-        ? matchedResults.find((r) => r.recipe.id === cookingSession.recipeId) ?? null
-        : null,
-    [cookingSession, matchedResults],
-  );
+  const cookResult = useMemo(() => {
+    if (!cookingSession) return null;
+    const core = matchedResults.find((r) => r.recipe.id === cookingSession.recipeId);
+    if (core) return core;
+    const world = getWorldRecipeById(cookingSession.recipeId);
+    return world ? matchRecipe(world, selectedIds, pantryIds) : null;
+  }, [cookingSession, matchedResults, selectedIds, pantryIds]);
+
+  const savedWorldResults = useMemo(() => {
+    const out: MatchResult[] = [];
+    for (const id of savedList) {
+      if (id.startsWith('w100k-')) {
+        const r = getWorldRecipeById(id);
+        if (r) out.push(matchRecipe(r, selectedIds, pantryIds));
+      }
+    }
+    return out;
+  }, [savedList, selectedIds, pantryIds]);
 
   const toggleFridgeItem = (id: string) => {
     setSelectedList((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
@@ -179,6 +194,8 @@ export default function App() {
           <RecipeList
             results={matchedResults}
             savedIds={savedIds}
+            selectedIds={selectedIds}
+            pantryIds={pantryIds}
             selectedCount={selectedIds.size}
             defaultDiet={defaultDiet}
             onOpenRecipe={handleOpenRecipe}
@@ -191,7 +208,7 @@ export default function App() {
 
         {activeTab === 'saved' && (
           <SavedView
-            results={matchedResults}
+            results={[...matchedResults, ...savedWorldResults]}
             savedIds={savedIds}
             hasFridgeSelection={selectedIds.size > 0}
             onOpenRecipe={handleOpenRecipe}

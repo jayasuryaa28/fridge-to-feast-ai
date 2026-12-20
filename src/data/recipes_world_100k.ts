@@ -1,5 +1,6 @@
 import type { DietType, MatchResult, Recipe, RecipeCategory, RecipeIngredient } from '../types/recipe';
 import { matchRecipe } from '../utils/matcher';
+import { buildClearSteps } from '../utils/stepBuilder';
 
 interface WorldCuisine {
   id: string;
@@ -273,36 +274,25 @@ export function buildWorldRecipe(ci: number, si: number, fi: number): Recipe {
     difficulty: f.cook > 16 ? 'Medium' : 'Easy',
     baseServings: 2,
     ingredients: buildIngredients(s, c, f),
-    steps: [
-      {
-        text: `Prep ${s.en.toLowerCase()} cleanly and measure your ${c.en} pantry flavors (${c.spice.replace(/_/g, ' ')}).`,
-        textTa: `${s.ta} சுத்தம் செய்து நறுக்கி, ${c.ta} மசாலாப் பொருட்களை தயாராக வைக்கவும்.`,
-        textTanglish: `${s.tl} clean panni cut panni, ${c.tl} flavours ready ah eduthu vainga.`,
-      },
-      {
-        text: 'Heat pan on medium-high flame with oil or butter. Sauté aromatics until fragrant and glossy.',
-        textTa: 'வாணலியில் எண்ணெய் அல்லது வெண்ணெய் சூடாக்கி, நறுமணப் பொருட்களை மணம் வரும் வரை வதக்கவும்.',
-        textTanglish: 'Pan la ennai illa butter soodu panni, aromatics ah vaasanai vara varai vadhakkunga.',
-        timerSeconds: 90,
-        timerLabel: 'Sauté aromatics',
-        timerLabelTa: 'வதக்கவும்',
-        timerLabelTanglish: 'Vadhakkunga',
-      },
-      {
-        text: `Add ${s.en.toLowerCase()} and sauce/seasoning ingredients. Cook until tender and evenly glazed.`,
-        textTa: `${s.ta} மற்றும் சாஸ்/மசாலா பொருட்களை சேர்த்து நன்கு வேகும் வரை சமைக்கவும்.`,
-        textTanglish: `${s.tl} & sauce/masala serthu nalla vegura varai cook pannunga.`,
-        timerSeconds: f.timerSec,
-        timerLabel: f.timerEn,
-        timerLabelTa: f.timerTa,
-        timerLabelTanglish: f.timerTl,
-      },
-      {
-        text: 'Taste, adjust seasoning, garnish fresh, and serve hot!',
-        textTa: 'சுவை பார்த்து, மேலே அலங்கரித்து சூடாகப் பரிமாறவும்!',
-        textTanglish: 'Taste check panni, fresh ah garnish panni sooda serve pannunga!',
-      },
-    ],
+    steps: buildClearSteps({
+      styleEn: c.en,
+      styleTa: c.ta,
+      styleTl: c.tl,
+      starEn: s.en,
+      starTa: s.ta,
+      starTl: s.tl,
+      spiceEn: c.spice,
+      formatId: f.id,
+      formatEn: f.en,
+      formatTa: f.ta,
+      formatTl: f.tl,
+      mainTimerSec: f.timerSec,
+      mainTimerEn: f.timerEn,
+      mainTimerTa: f.timerTa,
+      mainTimerTl: f.timerTl,
+      isNonVeg: s.diet === 'nonveg',
+      isEgg: s.diet === 'egg',
+    }),
   };
 }
 

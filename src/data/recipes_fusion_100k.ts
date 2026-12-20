@@ -1,6 +1,7 @@
 import type { DietType, MatchResult, Recipe, RecipeCategory, RecipeIngredient } from '../types/recipe';
 import { WORLD_FORMATS, WORLD_STARS } from './recipes_world_100k';
 import { matchRecipe } from '../utils/matcher';
+import { buildClearSteps } from '../utils/stepBuilder';
 
 interface FusionTheme {
   id: string;
@@ -130,36 +131,25 @@ export function buildFusionRecipe(ti: number, si: number, fi: number): Recipe {
     difficulty: f.cook > 16 ? 'Medium' : 'Easy',
     baseServings: 2,
     ingredients,
-    steps: [
-      {
-        text: `Wash and cut ${s.en.toLowerCase()} into bite-sized pieces. Keep your spices ready beside the stove.`,
-        textTa: `${s.ta} நன்றாக கழுவி சிறிய துண்டுகளாக நறுக்கி, மசாலாப் பொருட்களை அருகில் தயாராக வைக்கவும்.`,
-        textTanglish: `${s.tl} nalla kazhuvi chinna piece ah cut panni, masala items pakkathula ready ah vainga.`,
-      },
-      {
-        text: 'Warm oil or butter in a pan on medium heat. Sauté aromatics until they smell delicious.',
-        textTa: 'வாணலியில் எண்ணெய் அல்லது வெண்ணெய் சூடாக்கி, வெங்காயம் மற்றும் நறுமணப் பொருட்களை நல்ல மணம் வரும் வரை வதக்கவும்.',
-        textTanglish: 'Pan la ennai illa butter soodu panni, vengayam & aromatics nalla vaasanai vara varai vadhakkunga.',
-        timerSeconds: 90,
-        timerLabel: 'Sauté aromatics',
-        timerLabelTa: 'வதக்கவும்',
-        timerLabelTanglish: 'Vadhakkunga',
-      },
-      {
-        text: `Add ${s.en.toLowerCase()} and seasoning. Cook gently until soft, tasty, and well coated.`,
-        textTa: `${s.ta} மற்றும் மசாலாப் பொருட்களை சேர்த்து, நன்கு வெந்து சுவையாக வரும் வரை சமைக்கவும்.`,
-        textTanglish: `${s.tl} & masala serthu, nalla vendhu taste ah varura varai cook pannunga.`,
-        timerSeconds: f.timerSec,
-        timerLabel: f.timerEn,
-        timerLabelTa: f.timerTa,
-        timerLabelTanglish: f.timerTl,
-      },
-      {
-        text: 'Taste once, adjust salt or spice if needed, and serve hot with a smile!',
-        textTa: 'உப்பு மற்றும் காரம் சரியாக உள்ளதா என சுவை பார்த்து, சூடாகப் பரிமாறவும்!',
-        textTanglish: 'Uppu & kaaram correct ah irukka nu taste paathu, sooda serve pannunga!',
-      },
-    ],
+    steps: buildClearSteps({
+      styleEn: th.en,
+      styleTa: th.ta,
+      styleTl: th.tl,
+      starEn: s.en,
+      starTa: s.ta,
+      starTl: s.tl,
+      spiceEn: th.spice,
+      formatId: f.id,
+      formatEn: f.en,
+      formatTa: f.ta,
+      formatTl: f.tl,
+      mainTimerSec: f.timerSec,
+      mainTimerEn: f.timerEn,
+      mainTimerTa: f.timerTa,
+      mainTimerTl: f.timerTl,
+      isNonVeg: s.diet === 'nonveg',
+      isEgg: s.diet === 'egg',
+    }),
   };
 }
 

@@ -178,6 +178,14 @@ export function CookMode({ result, servings, isSaved, lang, t, onExit, onToggleS
             >
               {getStepText(step, lang)}
             </p>
+            {lang !== 'en' && !step.textTa && !step.textTanglish && (
+              <p
+                className="mt-2 rounded-xl px-3 py-2 text-[13px] leading-snug"
+                style={{ backgroundColor: 'var(--bg-muted)', color: 'var(--ink-muted)' }}
+              >
+                {step.text}
+              </p>
+            )}
 
             {step.tip && (
               <p

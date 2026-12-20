@@ -337,7 +337,17 @@ export function RecipeSheet({
                   >
                     {idx + 1}
                   </span>
-                  <span>{getStepText(step, lang)}</span>
+                  <div className="min-w-0 flex-1">
+                    <span className="block">{getStepText(step, lang)}</span>
+                    {lang !== 'en' && !step.textTa && !step.textTanglish && (
+                      <span
+                        className="mt-0.5 block text-[11.5px] leading-snug opacity-75"
+                        style={{ color: 'var(--ink-muted)' }}
+                      >
+                        {step.text}
+                      </span>
+                    )}
+                  </div>
                 </li>
               ))}
             </ol>

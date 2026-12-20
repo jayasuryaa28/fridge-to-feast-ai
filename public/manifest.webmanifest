@@ -1,16 +1,16 @@
 {
   "name": "Fridge to Feast",
   "short_name": "Fridge2Feast",
-  "description": "Mobile-first Indian & Tamil recipe finder from what's in your fridge.",
+  "description": "Mobile-first Indian, Tamil & World recipe finder from what's in your fridge.",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#FAF6F0",
   "theme_color": "#C95B12",
   "icons": [
     {
-      "src": "./icons/favicon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "./icons/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]

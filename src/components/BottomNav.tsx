@@ -1,0 +1,63 @@
+import { Bookmark, ChefHat, Refrigerator, SlidersHorizontal } from 'lucide-react';
+import type { ActiveTab } from '../types/recipe';
+
+interface BottomNavProps {
+  activeTab: ActiveTab;
+  onChange: (tab: ActiveTab) => void;
+  readyCount: number;
+  savedCount: number;
+}
+
+export function BottomNav({ activeTab, onChange, readyCount, savedCount }: BottomNavProps) {
+  const items: { id: ActiveTab; label: string; icon: typeof Refrigerator; badge?: number }[] = [
+    { id: 'fridge', label: 'Fridge', icon: Refrigerator },
+    { id: 'recipes', label: 'Recipes', icon: ChefHat, badge: readyCount > 0 ? readyCount : undefined },
+    { id: 'saved', label: 'Saved', icon: Bookmark, badge: savedCount > 0 ? savedCount : undefined },
+    { id: 'pantry', label: 'Pantry', icon: SlidersHorizontal },
+  ];
+
+  return (
+    <nav
+      aria-label="Primary navigation"
+      className="fixed inset-x-0 bottom-0 z-30 border-t pb-safe"
+      style={{
+        backgroundColor: 'var(--bg-surface)',
+        borderColor: 'var(--border-subtle)',
+      }}
+    >
+      <div className="mx-auto grid max-w-lg grid-cols-4 px-2 pt-1.5">
+        {items.map(({ id, label, icon: Icon, badge }) => {
+          const active = activeTab === id;
+          return (
+            <button
+              key={id}
+              type="button"
+              onClick={() => onChange(id)}
+              aria-current={active ? 'page' : undefined}
+              className="relative flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 transition-colors"
+              style={{
+                color: active ? 'var(--accent-primary)' : 'var(--ink-muted)',
+                backgroundColor: active ? 'var(--accent-primary-soft)' : 'transparent',
+              }}
+            >
+              <span className="relative inline-flex">
+                <Icon className="h-5 w-5" strokeWidth={active ? 2.4 : 2} />
+                {badge !== undefined && (
+                  <span
+                    className="tabular-nums absolute -right-2.5 -top-1.5 inline-flex min-w-[16px] items-center justify-center rounded-full px-1 text-[10px] font-bold leading-4 text-white"
+                    style={{
+                      backgroundColor: id === 'recipes' ? 'var(--status-ready)' : 'var(--accent-primary)',
+                    }}
+                  >
+                    {badge > 99 ? '99+' : badge}
+                  </span>
+                )}
+              </span>
+              <span className="text-[11px] font-semibold tracking-tight">{label}</span>
+            </button>
+          );
+        })}
+      </div>
+    </nav>
+  );
+}

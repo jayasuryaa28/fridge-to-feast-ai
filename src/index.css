@@ -1,0 +1,124 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #FAF6F0;
+  --bg-surface: #FFFFFF;
+  --bg-muted: #F2EBE1;
+  --border-subtle: #E6DDD1;
+  --accent-primary: #C95B12;
+  --accent-primary-hover: #A8490C;
+  --accent-primary-soft: #FFF0E5;
+  --status-ready: #2B6E4C;
+  --status-ready-soft: #E7F3EC;
+  --status-near: #B45309;
+  --status-near-soft: #FEF3C7;
+  --ink-primary: #1F1B18;
+  --ink-secondary: #5C534A;
+  --ink-muted: #7A7066;
+  --diet-veg: #16A34A;
+  --diet-egg: #D97706;
+  --diet-nonveg: #DC2626;
+  --shadow-card: 0 2px 10px -2px rgba(31, 27, 24, 0.06), 0 1px 2px rgba(31, 27, 24, 0.04);
+  --shadow-float: 0 12px 30px -6px rgba(31, 27, 24, 0.16), 0 4px 10px -4px rgba(31, 27, 24, 0.08);
+}
+
+.dark {
+  --bg-canvas: #15120F;
+  --bg-surface: #201C18;
+  --bg-muted: #2B2520;
+  --border-subtle: #3A322B;
+  --accent-primary: #E87A35;
+  --accent-primary-hover: #F29152;
+  --accent-primary-soft: rgba(232, 122, 53, 0.16);
+  --status-ready: #52B788;
+  --status-ready-soft: rgba(82, 183, 136, 0.16);
+  --status-near: #F59E0B;
+  --status-near-soft: rgba(245, 158, 11, 0.16);
+  --ink-primary: #F7F2EC;
+  --ink-secondary: #C8BEB2;
+  --ink-muted: #9D9286;
+  --shadow-card: 0 2px 10px -2px rgba(0, 0, 0, 0.35);
+  --shadow-float: 0 12px 30px -6px rgba(0, 0, 0, 0.55);
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(16px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes popIn {
+  0% {
+    transform: scale(0.95);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-slide-up {
+  animation: slideUp 0.22s ease-out both;
+}
+
+.animate-pop-in {
+  animation: popIn 0.18s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-slide-up,
+  .animate-pop-in,
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+.mb-safe-nav {
+  padding-bottom: calc(5.25rem + env(safe-area-inset-bottom));
+}
+
+.sheet-backdrop {
+  background: rgba(21, 18, 15, 0.55);
+  backdrop-filter: blur(4px);
+}

@@ -162,18 +162,18 @@ export function useVoiceChef(
   });
   const [pitch, setPitchState] = useState<number>(() => {
     try {
-      const saved = Number(window.localStorage.getItem('f2f_voice_pitch_v2'));
-      return Number.isFinite(saved) && saved >= 0.7 && saved <= 1.4 ? saved : 1.14;
+      const saved = Number(window.localStorage.getItem('f2f_voice_pitch_v3'));
+      return Number.isFinite(saved) && saved >= 0.8 && saved <= 1.25 ? saved : 1.0;
     } catch {
-      return 1.14;
+      return 1.0;
     }
   });
   const [rate, setRateState] = useState<number>(() => {
     try {
-      const saved = Number(window.localStorage.getItem('f2f_voice_rate_v2'));
-      return Number.isFinite(saved) && saved >= 0.7 && saved <= 1.3 ? saved : 0.99;
+      const saved = Number(window.localStorage.getItem('f2f_voice_rate_v3'));
+      return Number.isFinite(saved) && saved >= 0.75 && saved <= 1.2 ? saved : 0.96;
     } catch {
-      return 0.99;
+      return 0.96;
     }
   });
   const [voiceName, setVoiceName] = useState('Natural Female Voice');
@@ -196,7 +196,7 @@ export function useVoiceChef(
   const setPitch = useCallback((p: number) => {
     setPitchState(p);
     try {
-      window.localStorage.setItem('f2f_voice_pitch_v2', String(p));
+      window.localStorage.setItem('f2f_voice_pitch_v3', String(p));
     } catch {
       // ignore
     }
@@ -205,7 +205,7 @@ export function useVoiceChef(
   const setRate = useCallback((r: number) => {
     setRateState(r);
     try {
-      window.localStorage.setItem('f2f_voice_rate_v2', String(r));
+      window.localStorage.setItem('f2f_voice_rate_v3', String(r));
     } catch {
       // ignore
     }

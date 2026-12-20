@@ -115,7 +115,7 @@ export interface MatchResult {
   sortScore: number;
 }
 
-export type ActiveTab = 'fridge' | 'recipes' | 'saved' | 'pantry';
+export type ActiveTab = 'fridge' | 'recipes' | 'masalas' | 'saved' | 'pantry';
 
 export type QuickFilter =
   | 'all'

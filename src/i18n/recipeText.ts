@@ -13,169 +13,138 @@ export function getRecipeSubtitle(recipe: Recipe, lang: AppLanguage): string {
   return recipe.subtitle;
 }
 
-// Lightweight culinary phrase translator for hand-crafted recipes that don't carry explicit textTa/textTanglish
-const PHRASE_MAP_TA: [RegExp, string][] = [
-  [/\bHeat oil or ghee in a pan\b/gi, 'வாணலியில் எண்ணெய் அல்லது நெய் சூடாக்கவும்'],
-  [/\bHeat oil in a wide pan\b/gi, 'அகலமான வாணலியில் எண்ணெய் சூடாக்கவும்'],
-  [/\bHeat oil in a pan\b/gi, 'வாணலியில் எண்ணெய் சூடாக்கவும்'],
-  [/\bHeat oil in a kadai\b/gi, 'கடாயில் எண்ணெய் சூடாக்கவும்'],
-  [/\bHeat ghee in a pan\b/gi, 'வாணலியில் நெய் சூடாக்கவும்'],
-  [/\bHeat ghee\b/gi, 'நெய் சூடாக்கவும்'],
-  [/\bHeat oil\b/gi, 'எண்ணெய் சூடாக்கவும்'],
-  [/\bMelt butter\b/gi, 'வெண்ணெய் உருக்கவும்'],
-  [/\bcrackle mustard seeds\b/gi, 'கடுகு தாளிக்கவும்'],
-  [/\bsplutter cumin seeds\b/gi, 'சீரகம் தாளிக்கவும்'],
-  [/\bcrackle cumin seeds\b/gi, 'சீரகம் தாளிக்கவும்'],
-  [/\bcurry leaves\b/gi, 'கறிவேப்பிலை'],
-  [/\bgreen chili(?:es)?\b/gi, 'பச்சை மிளகாய்'],
-  [/\bchili powder\b/gi, 'மிளகாய் தூள்'],
-  [/\bturmeric\b/gi, 'மஞ்சள் தூள்'],
-  [/\bblack pepper\b/gi, 'மிளகு'],
-  [/\bgaram masala\b/gi, 'கரம் மசாலா'],
-  [/\bcoriander\b/gi, 'கொத்தமல்லி'],
-  [/\bgarlic\b/gi, 'பூண்டு'],
-  [/\bginger\b/gi, 'இஞ்சி'],
-  [/\bonion(?:s)?\b/gi, 'வெங்காயம்'],
-  [/\btomato(?:es)?\b/gi, 'தக்காளி'],
-  [/\bpotato(?:es)?\b/gi, 'உருளைக்கிழங்கு'],
-  [/\bcoconut\b/gi, 'தேங்காய்'],
-  [/\blemon juice\b/gi, 'எலுமிச்சை சாறு'],
-  [/\blemon\b/gi, 'எலுமிச்சை'],
-  [/\bcooked rice\b/gi, 'வேகவைத்த சாதம்'],
-  [/\brice\b/gi, 'சாதம்'],
-  [/\bwater\b/gi, 'தண்ணீர்'],
-  [/\bsalt\b/gi, 'உப்பு'],
-  [/\bsugar\b/gi, 'சர்க்கரை'],
-  [/\bcurd\b/gi, 'தயிர்'],
-  [/\bmilk\b/gi, 'பால்'],
-  [/\begg(?:s)?\b/gi, 'முட்டை'],
-  [/\bchicken\b/gi, 'சிக்கன்'],
-  [/\bpaneer\b/gi, 'பன்னீர்'],
-  [/\bmushroom(?:s)?\b/gi, 'காளான்'],
-  [/\bprawn(?:s)?\b/gi, 'இறால்'],
-  [/\bfish\b/gi, 'மீன்'],
-  [/\bmutton\b/gi, 'மட்டன்'],
-  [/\bmedium heat\b/gi, 'மிதமான தீயில்'],
-  [/\blow heat\b/gi, 'குறைந்த தீயில்'],
-  [/\bhigh heat\b/gi, 'அதிக தீயில்'],
-  [/\bmedium flame\b/gi, 'மிதமான தீயில்'],
-  [/\blow flame\b/gi, 'குறைந்த தீயில்'],
-  [/\bhigh flame\b/gi, 'அதிக தீயில்'],
-  [/\buntil golden brown\b/gi, 'பொன்னிறமாகும் வரை'],
-  [/\buntil golden\b/gi, 'பொன்னிறமாகும் வரை'],
-  [/\buntil fragrant\b/gi, 'நல்ல மணம் வரும் வரை'],
-  [/\buntil soft\b/gi, 'மென்மையாகும் வரை'],
-  [/\buntil tender\b/gi, 'நன்கு வேகும் வரை'],
-  [/\buntil crisp\b/gi, 'மொறுமொறுப்பாகும் வரை'],
-  [/\bserve hot\b/gi, 'சூடாகப் பரிமாறவும்'],
-  [/\bServe hot\b/g, 'சூடாகப் பரிமாறவும்'],
-  [/\bServe warm\b/gi, 'வெதுவெதுப்பாகப் பரிமாறவும்'],
-  [/\bGarnish with\b/gi, 'மேலே தூவி அலங்கரிக்கவும்:'],
-  [/\bSauté\b/gi, 'வதக்கவும்:'],
-  [/\bSimmer\b/gi, 'மிதமாக கொதிக்கவிடவும்:'],
-  [/\bCover and cook\b/gi, 'மூடி வேகவைக்கவும்'],
-  [/\bMix in\b/gi, 'சேர்த்து கலக்கவும்:'],
-  [/\bFold in\b/gi, 'மெதுவாக கிளறவும்:'],
-  [/\bAdd\b/gi, 'சேர்க்கவும்:'],
-  [/\bStir in\b/gi, 'சேர்த்து கிளறவும்:'],
-  [/\bTurn off the (?:stove|heat|flame)\b/gi, 'அடுப்பை அணைக்கவும்'],
-  [/\bSet aside\b/gi, 'தனியாக எடுத்து வைக்கவும்'],
-  [/\bminutes\b/gi, 'நிமிடங்கள்'],
-  [/\bminute\b/gi, 'நிமிடம்'],
-  [/\bseconds\b/gi, 'விநாடிகள்'],
-];
-
-const PHRASE_MAP_TANGLISH: [RegExp, string][] = [
-  [/\bHeat oil or ghee in a pan\b/gi, 'Pan la ennai illa nei soodu pannunga'],
-  [/\bHeat oil in a wide pan\b/gi, 'Agalamana pan la ennai soodu pannunga'],
-  [/\bHeat oil in a pan\b/gi, 'Pan la ennai soodu pannunga'],
-  [/\bHeat oil in a kadai\b/gi, 'Kadai la ennai soodu pannunga'],
-  [/\bHeat ghee in a pan\b/gi, 'Pan la nei soodu pannunga'],
-  [/\bHeat oil\b/gi, 'Ennai soodu pannunga'],
-  [/\bHeat ghee\b/gi, 'Nei soodu pannunga'],
-  [/\bMelt butter\b/gi, 'Butter urukkunga'],
-  [/\bcrackle mustard seeds\b/gi, 'kadugu thaalichukonga'],
-  [/\bsplutter cumin seeds\b/gi, 'jeeragam thaalichukonga'],
-  [/\bcrackle cumin seeds\b/gi, 'jeeragam thaalichukonga'],
-  [/\bcurry leaves\b/gi, 'karuveppilai'],
-  [/\bgreen chili(?:es)?\b/gi, 'pachai milagai'],
-  [/\bchili powder\b/gi, 'milagai thool'],
-  [/\bturmeric\b/gi, 'manjal thool'],
-  [/\bblack pepper\b/gi, 'milagu'],
-  [/\bcoriander\b/gi, 'kothamalli'],
-  [/\bgarlic\b/gi, 'poondu'],
-  [/\bginger\b/gi, 'inji'],
-  [/\bonion(?:s)?\b/gi, 'vengayam'],
-  [/\btomato(?:es)?\b/gi, 'thakkali'],
-  [/\bpotato(?:es)?\b/gi, 'urulaikizhangu'],
-  [/\bcoconut\b/gi, 'thengai'],
-  [/\blemon juice\b/gi, 'elumichai juice'],
-  [/\bcooked rice\b/gi, 'sadham'],
-  [/\bwater\b/gi, 'thanni'],
-  [/\bsalt\b/gi, 'uppu'],
-  [/\bsugar\b/gi, 'sarkkarai'],
-  [/\bcurd\b/gi, 'thayir'],
-  [/\bmilk\b/gi, 'paal'],
-  [/\begg(?:s)?\b/gi, 'muttai'],
-  [/\bmedium (?:heat|flame)\b/gi, 'medium flame la'],
-  [/\blow (?:heat|flame)\b/gi, 'low flame la'],
-  [/\bhigh (?:heat|flame)\b/gi, 'high flame la'],
-  [/\buntil golden brown\b/gi, 'ponniram aagura varai'],
-  [/\buntil golden\b/gi, 'golden aagura varai'],
-  [/\buntil fragrant\b/gi, 'nalla vaasanai vara varai'],
-  [/\buntil soft\b/gi, 'soft aagura varai'],
-  [/\buntil tender\b/gi, 'nalla vegura varai'],
-  [/\buntil crisp\b/gi, 'crispy aagura varai'],
-  [/\bserve hot\b/gi, 'sooda serve pannunga'],
-  [/\bServe warm\b/gi, 'sooda serve pannunga'],
-  [/\bGarnish with\b/gi, 'Mela thoovi serve pannunga:'],
-  [/\bSauté\b/gi, 'Vadhakkunga:'],
-  [/\bSimmer\b/gi, 'Slow flame la kodhikka vidunga:'],
-  [/\bCover and cook\b/gi, 'Moodi vachu vegavainga'],
-  [/\bMix in\b/gi, 'Serthu mix pannunga:'],
-  [/\bFold in\b/gi, 'Medhuva kilarunga:'],
-  [/\bAdd\b/gi, 'Add pannunga:'],
-  [/\bStir in\b/gi, 'Serthu kilarunga:'],
-  [/\bTurn off the (?:stove|heat|flame)\b/gi, 'Stove off pannunga'],
-  [/\bSet aside\b/gi, 'Thaniya eduthu vainga'],
-  [/\bminutes\b/gi, 'nimisham'],
-  [/\bminute\b/gi, 'nimisham'],
-  [/\bseconds\b/gi, 'seconds'],
-];
-
-function applyPhraseMap(text: string, map: [RegExp, string][]): string {
-  let out = text;
-  for (const [pattern, replacement] of map) {
-    out = out.replace(pattern, replacement);
+/**
+ * Natural, beginner-friendly sentence-level fallback for the earlier 558 hand-crafted
+ * recipes that don't have explicit `textTa` / `textTanglish` properties.
+ * Produces clean, readable full sentences instead of awkward half-English word swaps.
+ */
+function friendlySentenceTa(text: string): string {
+  const s = text.toLowerCase();
+  if (s.includes('turn off') || s.includes('switch off')) {
+    return 'அடுப்பை அணைத்து, சூடு ஆறுவதற்கு முன்பே மெதுவாக கிளறி சூடாகப் பரிமாறவும்.';
   }
-  return out;
+  if (s.includes('blend') || s.includes('grind') || s.includes('puree')) {
+    return 'கொடுக்கப்பட்ட பொருட்களை மிக்ஸியில் சேர்த்து, தேவையான அளவு தண்ணீர் விட்டு நைசாக அரைத்துக் கொள்ளவும்.';
+  }
+  if (s.includes('pressure cook') || s.includes('whistle')) {
+    return 'அனைத்தையும் குக்கரில் போட்டு, தேவையான தண்ணீர் சேர்த்து நன்கு மென்மையாகும் வரை வேகவைக்கவும்.';
+  }
+  if (s.includes('boil') && (s.includes('egg') || s.includes('potato'))) {
+    return 'தேவையான அளவு தண்ணீரில் நன்கு வேகவைத்து, தோலை உரித்து தயாராக எடுத்து வைக்கவும்.';
+  }
+  if (s.includes('dry-roast') || s.includes('dry roast') || (s.includes('roast') && !s.includes('chicken'))) {
+    return 'வாணலியில் எண்ணெய் இல்லாமல் குறைந்த தீயில் நல்ல மணம் வரும் வரை வறுத்து தனியாக வைக்கவும்.';
+  }
+  if (s.includes('marinate') || s.includes('coat')) {
+    return 'முக்கிய பொருட்களை மசாலா மற்றும் உப்பு சேர்த்து நன்கு பிரட்டி 5 நிமிடம் ஊற வைக்கவும்.';
+  }
+  if (s.includes('melt butter') || s.includes('heat oil') || s.includes('heat ghee')) {
+    if (s.includes('mustard')) {
+      return 'வாணலியில் எண்ணெய் சூடாக்கி, கடுகு வெடித்ததும் மற்ற தாளிப்பு பொருட்களை சேர்த்து வதக்கவும்.';
+    }
+    if (s.includes('cumin')) {
+      return 'வாணலியில் எண்ணெய் அல்லது நெய் சூடாக்கி, சீரகம் பொரிந்ததும் நறுக்கிய பொருட்களை சேர்த்து வதக்கவும்.';
+    }
+    return 'வாணலியில் எண்ணெய் அல்லது வெண்ணெய் சூடாக்கி, மிதமான தீயில் பொருட்களை பொன்னிறமாக வதக்கவும்.';
+  }
+  if (s.includes('sauté') || s.includes('saute') || s.includes('fry') || s.includes('caramelize')) {
+    return 'மிதமான தீயில் நறுக்கிய பொருட்களை நல்ல மணம் மற்றும் பொன்னிறம் வரும் வரை வதக்கவும்.';
+  }
+  if (s.includes('whisk') || s.includes('mash')) {
+    return 'ஒரு பாத்திரத்தில் பொருட்களை சேர்த்து கட்டி இல்லாமல் நன்கு கலந்து தயாராக வைக்கவும்.';
+  }
+  if (s.includes('pour') || s.includes('spread') || s.includes('dosa') || s.includes('tawa') || s.includes('pancake')) {
+    return 'சூடான தவாவில் லேசாக எண்ணெய் தடவி, மாவை ஊற்றி இருபுறமும் பொன்னிறமாக சுட்டு எடுக்கவும்.';
+  }
+  if (s.includes('simmer') || s.includes('cover') || s.includes('steam')) {
+    return 'மூடி போட்டு குறைந்த தீயில் நன்கு வேகும் வரை மெதுவாக கொதிக்கவிடவும்.';
+  }
+  if (s.includes('garnish') || s.includes('serve') || s.includes('devour') || s.includes('top with')) {
+    return 'உப்பு, காரம் சரிபார்த்து, மேலே கொத்தமல்லி தூவி சூடாகப் பரிமாறவும்!';
+  }
+  if (s.includes('fold in') || s.includes('toss') || s.includes('mix in') || s.includes('stir in')) {
+    return 'அனைத்து பொருட்களையும் சேர்த்து மசாலா நன்கு படும் வரை மெதுவாக கிளறி இறக்கவும்.';
+  }
+  if (s.includes('rinse') || s.includes('drain') || s.includes('wash') || s.includes('soak')) {
+    return 'பொருட்களை நன்றாக கழுவி, தண்ணீரை வடித்துவிட்டு தயாராக எடுத்து வைக்கவும்.';
+  }
+  if (s.includes('cut') || s.includes('chop') || s.includes('slice') || s.includes('prep') || s.includes('crumble')) {
+    return 'பொருட்களை சமமான சிறிய துண்டுகளாக நறுக்கி சமையலுக்கு தயாராக வைக்கவும்.';
+  }
+  return 'அனைத்து பொருட்களையும் மிதமான தீயில் நன்கு சமைத்து, சுவை பார்த்து சூடாகப் பரிமாறவும்.';
+}
+
+function friendlySentenceTanglish(text: string): string {
+  const s = text.toLowerCase();
+  if (s.includes('turn off') || s.includes('switch off')) {
+    return 'Stove off pannitu, medhuva kilarittu sooda serve pannunga.';
+  }
+  if (s.includes('blend') || s.includes('grind') || s.includes('puree')) {
+    return 'Ellathaiyum mixie la pottu, konjam thanni serthu smooth ah araichu eduthukonga.';
+  }
+  if (s.includes('pressure cook') || s.includes('whistle')) {
+    return 'Cooker la pottu thevaiyana thanni oothi, nalla soft ah vegura varai cook pannunga.';
+  }
+  if (s.includes('boil') && (s.includes('egg') || s.includes('potato'))) {
+    return 'Thanni la nalla vega vachu, thol urichu ready ah eduthu vainga.';
+  }
+  if (s.includes('dry-roast') || s.includes('dry roast') || (s.includes('roast') && !s.includes('chicken'))) {
+    return 'Ennai illama low flame la nalla vaasanai vara varai varuthu thaniya vainga.';
+  }
+  if (s.includes('marinate') || s.includes('coat')) {
+    return 'Masala & uppu serthu nalla mix panni 5 nimisham oora vainga.';
+  }
+  if (s.includes('melt butter') || s.includes('heat oil') || s.includes('heat ghee')) {
+    if (s.includes('mustard')) {
+      return 'Pan la ennai soodu panni, kadugu vedichadhum matha porutkalai serthu vadhakkunga.';
+    }
+    if (s.includes('cumin')) {
+      return 'Pan la ennai illa nei soodu panni, jeeragam porinjadhum cut panna porutkalai vadhakkunga.';
+    }
+    return 'Pan la ennai illa butter soodu panni, medium flame la ponniram aagura varai vadhakkunga.';
+  }
+  if (s.includes('sauté') || s.includes('saute') || s.includes('fry') || s.includes('caramelize')) {
+    return 'Medium flame la nalla vaasanai & golden color vara varai vadhakkunga.';
+  }
+  if (s.includes('whisk') || s.includes('mash')) {
+    return 'Oru bowl la ellam serthu katti illama nalla mix panni ready ah vainga.';
+  }
+  if (s.includes('pour') || s.includes('spread') || s.includes('dosa') || s.includes('tawa') || s.includes('pancake')) {
+    return 'Soodana tawa la konjam ennai thadavi, rendu pakkamum golden ah suttutu edunga.';
+  }
+  if (s.includes('simmer') || s.includes('cover') || s.includes('steam')) {
+    return 'Moodi pottu low flame la nalla vegura varai medhuva kodhikka vidunga.';
+  }
+  if (s.includes('garnish') || s.includes('serve') || s.includes('devour') || s.includes('top with')) {
+    return 'Uppu, kaaram check panni, mela kothamalli thoovi sooda serve pannunga!';
+  }
+  if (s.includes('fold in') || s.includes('toss') || s.includes('mix in') || s.includes('stir in')) {
+    return 'Ella porutkalaiyum serthu masala nalla padura varai medhuva kilarunga.';
+  }
+  if (s.includes('rinse') || s.includes('drain') || s.includes('wash') || s.includes('soak')) {
+    return 'Porutkalai nalla kazhuvi, thanni vadichittu ready ah eduthu vainga.';
+  }
+  if (s.includes('cut') || s.includes('chop') || s.includes('slice') || s.includes('prep') || s.includes('crumble')) {
+    return 'Porutkalai chinna chinna piece ah cut panni samaikka ready ah vainga.';
+  }
+  return 'Ella porutkalaiyum medium flame la nalla cook panni, taste paathu sooda serve pannunga.';
 }
 
 export function getStepText(step: RecipeStep, lang: AppLanguage): string {
-  if (lang === 'ta') {
-    if (step.textTa) return step.textTa;
-    return applyPhraseMap(step.text, PHRASE_MAP_TA);
-  }
-  if (lang === 'tanglish') {
-    if (step.textTanglish) return step.textTanglish;
-    return applyPhraseMap(step.text, PHRASE_MAP_TANGLISH);
-  }
+  if (lang === 'ta') return step.textTa ?? friendlySentenceTa(step.text);
+  if (lang === 'tanglish') return step.textTanglish ?? friendlySentenceTanglish(step.text);
   return step.text;
 }
 
 export function getStepTip(step: RecipeStep, lang: AppLanguage): string | undefined {
   if (!step.tip) return undefined;
-  if (lang === 'ta') return step.tipTa ?? applyPhraseMap(step.tip, PHRASE_MAP_TA);
-  if (lang === 'tanglish') return step.tipTanglish ?? applyPhraseMap(step.tip, PHRASE_MAP_TANGLISH);
+  if (lang === 'ta') return step.tipTa ?? friendlySentenceTa(step.tip);
+  if (lang === 'tanglish') return step.tipTanglish ?? friendlySentenceTanglish(step.tip);
   return step.tip;
 }
 
 export function getTimerLabel(step: RecipeStep, lang: AppLanguage): string {
-  if (lang === 'ta') {
-    return step.timerLabelTa ?? (step.timerLabel ? applyPhraseMap(step.timerLabel, PHRASE_MAP_TA) : 'டைமர்');
-  }
-  if (lang === 'tanglish') {
-    return step.timerLabelTanglish ?? (step.timerLabel ? applyPhraseMap(step.timerLabel, PHRASE_MAP_TANGLISH) : 'Timer');
-  }
-  return step.timerLabel ?? 'Timer';
+  if (lang === 'ta') return step.timerLabelTa ?? 'டைமர் தொடங்கு';
+  if (lang === 'tanglish') return step.timerLabelTanglish ?? 'Timer start';
+  return step.timerLabel ?? 'Start timer';
 }

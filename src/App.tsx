@@ -2,12 +2,14 @@ import { useEffect, useMemo, useState } from 'react';
 import { BottomNav } from './components/BottomNav';
 import { CookMode } from './components/CookMode';
 import { FridgePicker } from './components/FridgePicker';
+import { MasalaView } from './components/MasalaView';
 import { PantryView } from './components/PantryView';
 import { RecipeList } from './components/RecipeList';
 import { RecipeSheet } from './components/RecipeSheet';
 import { SavedView } from './components/SavedView';
 import { DEFAULT_STAPLE_IDS } from './data/ingredients';
 import { RECIPES } from './data/recipes';
+import { getFusionRecipeById } from './data/recipes_fusion_100k';
 import { getWorldRecipeById } from './data/recipes_world_100k';
 import { useLocalStorage } from './hooks/useLocalStorage';
 import { LANGUAGE_OPTIONS, UI_STRINGS, type AppLanguage } from './i18n/ui';
@@ -49,7 +51,11 @@ export default function App() {
       const hash = window.location.hash;
       if (hash.startsWith('#recipe/')) {
         const id = hash.slice('#recipe/'.length);
-        if (RECIPES.some((r) => r.id === id) || getWorldRecipeById(id) !== null) {
+        if (
+          RECIPES.some((r) => r.id === id) ||
+          getWorldRecipeById(id) !== null ||
+          getFusionRecipeById(id) !== null
+        ) {
           setOpenRecipeId(id);
         }
       }
@@ -73,23 +79,24 @@ export default function App() {
     if (!openRecipeId) return null;
     const core = matchedResults.find((r) => r.recipe.id === openRecipeId);
     if (core) return core;
-    const world = getWorldRecipeById(openRecipeId);
-    return world ? matchRecipe(world, selectedIds, pantryIds) : null;
+    const extra = getWorldRecipeById(openRecipeId) ?? getFusionRecipeById(openRecipeId);
+    return extra ? matchRecipe(extra, selectedIds, pantryIds) : null;
   }, [openRecipeId, matchedResults, selectedIds, pantryIds]);
 
   const cookResult = useMemo(() => {
     if (!cookingSession) return null;
     const core = matchedResults.find((r) => r.recipe.id === cookingSession.recipeId);
     if (core) return core;
-    const world = getWorldRecipeById(cookingSession.recipeId);
-    return world ? matchRecipe(world, selectedIds, pantryIds) : null;
+    const extra =
+      getWorldRecipeById(cookingSession.recipeId) ?? getFusionRecipeById(cookingSession.recipeId);
+    return extra ? matchRecipe(extra, selectedIds, pantryIds) : null;
   }, [cookingSession, matchedResults, selectedIds, pantryIds]);
 
   const savedWorldResults = useMemo(() => {
     const out: MatchResult[] = [];
     for (const id of savedList) {
-      if (id.startsWith('w100k-')) {
-        const r = getWorldRecipeById(id);
+      if (id.startsWith('w100k-') || id.startsWith('f100k-')) {
+        const r = getWorldRecipeById(id) ?? getFusionRecipeById(id);
         if (r) out.push(matchRecipe(r, selectedIds, pantryIds));
       }
     }
@@ -205,6 +212,8 @@ export default function App() {
             t={t}
           />
         )}
+
+        {activeTab === 'masalas' && <MasalaView lang={lang} />}
 
         {activeTab === 'saved' && (
           <SavedView

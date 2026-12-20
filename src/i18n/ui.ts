@@ -4,6 +4,7 @@ export interface UIStrings {
   // Nav
   navFridge: string;
   navRecipes: string;
+  navMasalas: string;
   navSaved: string;
   navPantry: string;
   // Fridge
@@ -91,6 +92,7 @@ export interface UIStrings {
 const EN: UIStrings = {
   navFridge: 'Fridge',
   navRecipes: 'Recipes',
+  navMasalas: 'Masalas',
   navSaved: 'Saved',
   navPantry: 'Pantry',
   fridgeTitle: "What's in your fridge?",
@@ -111,7 +113,7 @@ const EN: UIStrings = {
   oneItemAway: '1 item away!',
   edit: 'Edit',
   pickItems: '+ Pick items',
-  searchRecipePlaceholder: 'Search 110,558 recipes (Chinese, Japanese, Tamil)...',
+  searchRecipePlaceholder: 'Search 210,558 recipes (Chinese, Tamil, Air-Fryer)...',
   noExactMatches: 'No exact matches for this filter',
   showAllRecipes: 'Show all recipes',
   addItems: 'Add items',
@@ -171,8 +173,9 @@ const EN: UIStrings = {
 const TA: UIStrings = {
   navFridge: 'ஃபிரிட்ஜ்',
   navRecipes: 'சமையல்',
+  navMasalas: 'மசாலா',
   navSaved: 'சேமிப்பு',
-  navPantry: 'மசாலா',
+  navPantry: 'செட்டிங்',
   fridgeTitle: 'உங்க ஃபிரிட்ஜ்ல என்ன இருக்கு?',
   fridgeSubtitle: 'தமிழ், Tanglish, ஆங்கிலம்ல தேடுங்க — உ.தா. வெங்காயம், தக்காளி',
   searchIngredientsPlaceholder: 'வெங்காயம், தக்காளி, பன்னீர், முட்டை தேடுங்க...',
@@ -191,7 +194,7 @@ const TA: UIStrings = {
   oneItemAway: '1 பொருள் மட்டும்!',
   edit: 'மாற்று',
   pickItems: '+ பொருள் சேர்',
-  searchRecipePlaceholder: '110,558 சமையல்களில் தேடுங்க (சைனீஸ், ஜப்பானீஸ்)...',
+  searchRecipePlaceholder: '210,558 சமையல்களில் தேடுங்க...',
   noExactMatches: 'இந்த வடிகட்டலுக்கு சமையல் இல்லை',
   showAllRecipes: 'எல்லாம் காட்டு',
   addItems: 'பொருள் சேர்',
@@ -251,6 +254,7 @@ const TA: UIStrings = {
 const TANGLISH: UIStrings = {
   navFridge: 'Fridge',
   navRecipes: 'Samayal',
+  navMasalas: 'Masalas',
   navSaved: 'Saved',
   navPantry: 'Pantry',
   fridgeTitle: 'Unga fridge la enna irukku?',
@@ -271,7 +275,7 @@ const TANGLISH: UIStrings = {
   oneItemAway: '1 porul mattum!',
   edit: 'Maathu',
   pickItems: '+ Porul ser',
-  searchRecipePlaceholder: '110,558 recipes (Chinese, Japanese, Tamil) thedunga...',
+  searchRecipePlaceholder: '210,558 recipes la thedunga...',
   noExactMatches: 'Indha filter ku match illa',
   showAllRecipes: 'Ella recipes kaattu',
   addItems: 'Porul ser',

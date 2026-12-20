@@ -344,7 +344,10 @@ export function RecipeSheet({
                       const full = recipe.steps
                         .map((s, idx) => `${lang === 'ta' ? `படி ${idx + 1}` : `Step ${idx + 1}`}. ${getStepText(s, lang)}`)
                         .join(' ');
-                      voice.speak(`${title}. ${full}`, lang);
+                      const fullTa = recipe.steps
+                        .map((s, idx) => `படி ${idx + 1}. ${getStepText(s, 'ta')}`)
+                        .join(' ');
+                      voice.speak(`${title}. ${full}`, lang, `${getRecipeTitle(recipe, 'ta')}. ${fullTa}`);
                     }
                   }}
                   className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11.5px] font-bold text-white transition active:scale-95"

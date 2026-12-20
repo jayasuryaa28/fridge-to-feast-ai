@@ -49,6 +49,9 @@ export function CookMode({ result, servings, isSaved, lang, t, onExit, onToggleS
   const currentSpeechText = step
     ? `${lang === 'ta' ? `படி ${stepIdx + 1}` : `Step ${stepIdx + 1}`}. ${getStepText(step, lang)}`
     : '';
+  const currentTamilSpeechText = step
+    ? `படி ${stepIdx + 1}. ${getStepText(step, 'ta')}`
+    : '';
 
   const voice = useVoiceChef((cmd) => {
     if (cmd === 'next') {
@@ -58,7 +61,7 @@ export function CookMode({ result, servings, isSaved, lang, t, onExit, onToggleS
       setDone(false);
       setStepIdx((i) => Math.max(0, i - 1));
     } else if (cmd === 'repeat' && step) {
-      voice.speak(currentSpeechText, lang);
+      voice.speak(currentSpeechText, lang, currentTamilSpeechText);
     } else if (cmd === 'timer' && step?.timerSeconds) {
       startTimer(`${recipe.id}-${stepIdx}`, getTimerLabel(step, lang), step.timerSeconds);
     }
@@ -69,7 +72,7 @@ export function CookMode({ result, servings, isSaved, lang, t, onExit, onToggleS
   // Auto-read step whenever Auto-Read is ON and step changes
   useEffect(() => {
     if (!voice.autoSpeak || done || !step) return;
-    voice.speak(currentSpeechText, lang);
+    voice.speak(currentSpeechText, lang, currentTamilSpeechText);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stepIdx, voice.autoSpeak, done, lang]);
 
@@ -190,7 +193,11 @@ export function CookMode({ result, servings, isSaved, lang, t, onExit, onToggleS
             <div className="flex shrink-0 items-center gap-1.5">
               <button
                 type="button"
-                onClick={() => (voice.speaking ? voice.stop() : voice.speak(currentSpeechText, lang))}
+                onClick={() =>
+                  voice.speaking
+                    ? voice.stop()
+                    : voice.speak(currentSpeechText, lang, currentTamilSpeechText)
+                }
                 aria-label={voice.speaking ? 'Stop speaking' : 'Listen to step'}
                 className="inline-flex h-8 items-center gap-1 rounded-full px-2.5 text-[11.5px] font-bold text-white transition active:scale-95"
                 style={{ backgroundColor: voice.speaking ? '#DC2626' : 'var(--accent-primary)' }}

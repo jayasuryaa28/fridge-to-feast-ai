@@ -332,7 +332,14 @@ export function MasalaView({ lang }: MasalaViewProps) {
                   type="button"
                   onClick={() => {
                     if (voice.speaking) voice.stop();
-                    else if (!isDone) voice.speak(`Step ${stepIdx + 1}. ${activeSteps[stepIdx]}`, lang);
+                    else if (!isDone) {
+                      const taSteps = getFullMasalaSteps(cookMasala, 'ta');
+                      voice.speak(
+                        `Step ${stepIdx + 1}. ${activeSteps[stepIdx]}`,
+                        lang,
+                        `படி ${stepIdx + 1}. ${taSteps[stepIdx]}`,
+                      );
+                    }
                   }}
                   aria-label={voice.speaking ? 'Stop voice' : 'Listen to step'}
                   className="flex h-10 w-10 items-center justify-center rounded-full text-white"

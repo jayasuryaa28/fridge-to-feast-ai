@@ -3,17 +3,23 @@ import {
   ArrowRight,
   Bookmark,
   CheckCircle2,
+  Mic,
+  MicOff,
   Pause,
   Play,
   RotateCcw,
   Share2,
+  Sparkles,
   Timer,
+  Volume2,
+  VolumeX,
   X,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { getRecipeTitle, getStepText, getStepTip, getTimerLabel } from '../i18n/recipeText';
 import type { AppLanguage, UIStrings } from '../i18n/ui';
 import { useTimer } from '../hooks/useTimer';
+import { useVoiceChef } from '../hooks/useVoiceChef';
 import { useWakeLock } from '../hooks/useWakeLock';
 import type { MatchResult } from '../types/recipe';
 import { formatDuration } from '../utils/scale';
@@ -36,11 +42,55 @@ export function CookMode({ result, servings, isSaved, lang, t, onExit, onToggleS
   const [done, setDone] = useState(false);
   const { timer, startTimer, togglePause, resetTimer, dismissTimer } = useTimer();
 
-  useWakeLock(true);
-
   const totalSteps = recipe.steps.length;
   const step = recipe.steps[stepIdx];
   const progress = done ? 100 : ((stepIdx + 1) / totalSteps) * 100;
+
+  const currentSpeechText = step
+    ? `${lang === 'ta' ? `படி ${stepIdx + 1}` : `Step ${stepIdx + 1}`}. ${getStepText(step, lang)}`
+    : '';
+
+  const voice = useVoiceChef((cmd) => {
+    if (cmd === 'next') {
+      if (stepIdx + 1 >= totalSteps) setDone(true);
+      else setStepIdx((i) => Math.min(totalSteps - 1, i + 1));
+    } else if (cmd === 'prev') {
+      setDone(false);
+      setStepIdx((i) => Math.max(0, i - 1));
+    } else if (cmd === 'repeat' && step) {
+      voice.speak(currentSpeechText, lang);
+    } else if (cmd === 'timer' && step?.timerSeconds) {
+      startTimer(`${recipe.id}-${stepIdx}`, getTimerLabel(step, lang), step.timerSeconds);
+    }
+  });
+
+  useWakeLock(true);
+
+  // Auto-read step whenever Auto-Read is ON and step changes
+  useEffect(() => {
+    if (!voice.autoSpeak || done || !step) return;
+    voice.speak(currentSpeechText, lang);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stepIdx, voice.autoSpeak, done, lang]);
+
+  // Cheerful completion greeting
+  useEffect(() => {
+    if (done && voice.autoSpeak) {
+      const msg =
+        lang === 'ta'
+          ? 'சுவையான உணவு தயார்! சூடாகப் பரிமாறுங்கள்.'
+          : lang === 'tanglish'
+            ? 'Samaichachu! Super ah ready aagiruchu, sooda saapidunga!'
+            : 'Dinner is served! Enjoy your delicious homemade meal.';
+      voice.speak(msg, lang);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [done]);
+
+  const handleExit = () => {
+    voice.stop();
+    onExit();
+  };
 
   return (
     <div
@@ -48,14 +98,14 @@ export function CookMode({ result, servings, isSaved, lang, t, onExit, onToggleS
       style={{ backgroundColor: 'var(--bg-canvas)', color: 'var(--ink-primary)' }}
       role="dialog"
       aria-modal="true"
-      aria-label={`Cooking mode: ${recipe.title}`}
+      aria-label={`Cooking mode: ${title}`}
     >
       {/* Top Bar */}
       <header className="px-4 pt-4 pb-2">
         <div className="mx-auto flex max-w-lg items-center justify-between gap-2">
           <button
             type="button"
-            onClick={onExit}
+            onClick={handleExit}
             aria-label="Exit cooking mode"
             className="flex h-10 w-10 items-center justify-center rounded-full border"
             style={{
@@ -104,10 +154,88 @@ export function CookMode({ result, servings, isSaved, lang, t, onExit, onToggleS
             }}
           />
         </div>
+
+        {/* Voice AI Assistant Bar */}
+        {voice.supported && (
+          <div
+            className="mx-auto mt-3 flex max-w-lg items-center justify-between gap-2 rounded-2xl border px-3 py-2"
+            style={{
+              backgroundColor: 'var(--bg-surface)',
+              borderColor: voice.speaking || voice.listening ? 'var(--accent-primary)' : 'var(--border-subtle)',
+            }}
+          >
+            <div className="flex min-w-0 items-center gap-2">
+              <span
+                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-white ${
+                  voice.speaking || voice.listening ? 'animate-pulse' : ''
+                }`}
+                style={{ backgroundColor: 'var(--accent-primary)' }}
+              >
+                <Sparkles className="h-3.5 w-3.5" />
+              </span>
+              <div className="min-w-0">
+                <p className="truncate text-[11.5px] font-extrabold" style={{ color: 'var(--ink-primary)' }}>
+                  {voice.listening
+                    ? 'Listening: "next / repeat / timer"'
+                    : voice.speaking
+                      ? 'Voice AI Speaking...'
+                      : 'Voice AI Chef'}
+                </p>
+                <p className="truncate text-[10px] font-medium" style={{ color: 'var(--ink-muted)' }}>
+                  {voice.voiceName}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex shrink-0 items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => (voice.speaking ? voice.stop() : voice.speak(currentSpeechText, lang))}
+                aria-label={voice.speaking ? 'Stop speaking' : 'Listen to step'}
+                className="inline-flex h-8 items-center gap-1 rounded-full px-2.5 text-[11.5px] font-bold text-white transition active:scale-95"
+                style={{ backgroundColor: voice.speaking ? '#DC2626' : 'var(--accent-primary)' }}
+              >
+                {voice.speaking ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
+                <span>{voice.speaking ? 'Stop' : 'Listen'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={voice.toggleAutoSpeak}
+                aria-pressed={voice.autoSpeak}
+                className="h-8 rounded-full border px-2.5 text-[11px] font-bold transition"
+                style={{
+                  borderColor: voice.autoSpeak ? 'var(--status-ready)' : 'var(--border-subtle)',
+                  backgroundColor: voice.autoSpeak ? 'var(--status-ready-soft)' : 'var(--bg-muted)',
+                  color: voice.autoSpeak ? 'var(--status-ready)' : 'var(--ink-secondary)',
+                }}
+              >
+                Auto
+              </button>
+
+              {voice.micSupported && (
+                <button
+                  type="button"
+                  onClick={voice.toggleMic}
+                  aria-label={voice.listening ? 'Stop voice commands' : 'Start hands-free voice commands'}
+                  aria-pressed={voice.listening}
+                  className="flex h-8 w-8 items-center justify-center rounded-full border transition"
+                  style={{
+                    borderColor: voice.listening ? 'var(--accent-primary)' : 'var(--border-subtle)',
+                    backgroundColor: voice.listening ? 'var(--accent-primary-soft)' : 'var(--bg-muted)',
+                    color: voice.listening ? 'var(--accent-primary)' : 'var(--ink-secondary)',
+                  }}
+                >
+                  {voice.listening ? <Mic className="h-3.5 w-3.5" /> : <MicOff className="h-3.5 w-3.5" />}
+                </button>
+              )}
+            </div>
+          </div>
+        )}
       </header>
 
       {/* Main Centered Step Card */}
-      <main className="mx-auto flex w-full max-w-lg flex-1 flex-col justify-center px-5 py-6">
+      <main className="mx-auto flex w-full max-w-lg flex-1 flex-col justify-center px-5 py-4">
         {done ? (
           <div
             className="animate-pop-in rounded-3xl border p-8 text-center"
@@ -140,7 +268,7 @@ export function CookMode({ result, servings, isSaved, lang, t, onExit, onToggleS
               </button>
               <button
                 type="button"
-                onClick={onExit}
+                onClick={handleExit}
                 className="min-h-[48px] rounded-xl border text-[14.5px] font-bold"
                 style={{
                   borderColor: 'var(--border-subtle)',
@@ -148,7 +276,7 @@ export function CookMode({ result, servings, isSaved, lang, t, onExit, onToggleS
                   color: 'var(--ink-primary)',
                 }}
               >
-                Back to Recipes
+                {t.backToRecipes}
               </button>
             </div>
           </div>
@@ -169,11 +297,11 @@ export function CookMode({ result, servings, isSaved, lang, t, onExit, onToggleS
                 color: 'var(--accent-primary)',
               }}
             >
-              Step {stepIdx + 1}
+              {t.stepOf} {stepIdx + 1} / {totalSteps}
             </span>
 
             <p
-              className="mt-4 text-[21px] font-semibold leading-[1.45]"
+              className="mt-4 text-[20px] font-semibold leading-[1.48]"
               style={{ color: 'var(--ink-primary)' }}
             >
               {getStepText(step, lang)}
@@ -236,7 +364,7 @@ export function CookMode({ result, servings, isSaved, lang, t, onExit, onToggleS
           >
             <div className="min-w-0">
               <p className="truncate text-[11.5px] font-semibold text-white/80">
-                {timer.finished ? 'Timer done!' : timer.label}
+                {timer.finished ? t.timerDone : timer.label}
               </p>
               <p className="tabular-nums text-[20px] font-extrabold leading-tight">
                 {timer.finished ? '00:00 🔔' : formatDuration(timer.remainingSeconds)}

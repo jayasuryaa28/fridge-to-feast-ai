@@ -8,10 +8,13 @@ import {
   Play,
   Search,
   Share2,
+  Volume2,
+  VolumeX,
   X,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { MASALA_RECIPES, type MasalaItem } from '../data/masalas';
+import { useVoiceChef } from '../hooks/useVoiceChef';
 import type { AppLanguage } from '../i18n/ui';
 import { openWhatsApp } from '../utils/share';
 
@@ -51,6 +54,7 @@ export function MasalaView({ lang }: MasalaViewProps) {
   const [openId, setOpenId] = useState<string | null>(MASALA_RECIPES[0]?.id ?? null);
   const [cookMasala, setCookMasala] = useState<MasalaItem | null>(null);
   const [stepIdx, setStepIdx] = useState(0);
+  const voice = useVoiceChef();
 
   const heading =
     lang === 'ta'
@@ -305,7 +309,10 @@ export function MasalaView({ lang }: MasalaViewProps) {
             <div className="mx-auto flex max-w-lg items-center justify-between gap-2">
               <button
                 type="button"
-                onClick={() => setCookMasala(null)}
+                onClick={() => {
+                  voice.stop();
+                  setCookMasala(null);
+                }}
                 aria-label="Close masala guide"
                 className="flex h-10 w-10 items-center justify-center rounded-full border"
                 style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-subtle)' }}
@@ -320,7 +327,22 @@ export function MasalaView({ lang }: MasalaViewProps) {
                   {isDone ? 'Ready!' : `${Math.min(stepIdx + 1, activeSteps.length)} / ${activeSteps.length}`}
                 </p>
               </div>
-              <div className="w-10" />
+              {voice.supported ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (voice.speaking) voice.stop();
+                    else if (!isDone) voice.speak(`Step ${stepIdx + 1}. ${activeSteps[stepIdx]}`, lang);
+                  }}
+                  aria-label={voice.speaking ? 'Stop voice' : 'Listen to step'}
+                  className="flex h-10 w-10 items-center justify-center rounded-full text-white"
+                  style={{ backgroundColor: voice.speaking ? '#DC2626' : 'var(--accent-primary)' }}
+                >
+                  {voice.speaking ? <VolumeX className="h-4.5 w-4.5" /> : <Volume2 className="h-4.5 w-4.5" />}
+                </button>
+              ) : (
+                <div className="w-10" />
+              )}
             </div>
             <div className="mx-auto mt-3 h-1.5 max-w-lg overflow-hidden rounded-full" style={{ backgroundColor: 'var(--border-subtle)' }}>
               <div

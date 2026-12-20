@@ -8,9 +8,12 @@ import {
   Repeat2,
   Share2,
   ShoppingBag,
+  Volume2,
+  VolumeX,
   X,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { useVoiceChef } from '../hooks/useVoiceChef';
 import { getRecipeSubtitle, getRecipeTitle, getStepText } from '../i18n/recipeText';
 import type { AppLanguage, UIStrings } from '../i18n/ui';
 import type { IngredientMatchStatus, MatchResult } from '../types/recipe';
@@ -48,6 +51,12 @@ export function RecipeSheet({
   const title = getRecipeTitle(recipe, lang);
   const subtitle = getRecipeSubtitle(recipe, lang);
   const [servings, setServings] = useState(recipe.baseServings);
+  const voice = useVoiceChef();
+
+  const handleClose = () => {
+    voice.stop();
+    onClose();
+  };
 
   useEffect(() => {
     setServings(recipe.baseServings);
@@ -140,7 +149,7 @@ export function RecipeSheet({
       role="dialog"
       aria-modal="true"
       aria-labelledby="recipe-sheet-title"
-      onClick={onClose}
+      onClick={handleClose}
     >
       <div
         className="animate-slide-up relative flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl sm:rounded-3xl"
@@ -183,7 +192,7 @@ export function RecipeSheet({
           </div>
           <button
             type="button"
-            onClick={onClose}
+            onClick={handleClose}
             aria-label="Close recipe details"
             className="absolute right-3 top-3 flex h-10 w-10 items-center justify-center rounded-full"
             style={{ backgroundColor: 'var(--bg-muted)', color: 'var(--ink-secondary)' }}
@@ -318,12 +327,34 @@ export function RecipeSheet({
 
           {/* Quick Preview of Steps */}
           <section>
-            <h3
-              className="mb-2.5 text-[12.5px] font-bold uppercase tracking-wider"
-              style={{ color: 'var(--ink-muted)' }}
-            >
-              Steps ({recipe.steps.length})
-            </h3>
+            <div className="mb-2.5 flex items-center justify-between gap-2">
+              <h3
+                className="text-[12.5px] font-bold uppercase tracking-wider"
+                style={{ color: 'var(--ink-muted)' }}
+              >
+                {t.steps} ({recipe.steps.length})
+              </h3>
+              {voice.supported && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (voice.speaking) {
+                      voice.stop();
+                    } else {
+                      const full = recipe.steps
+                        .map((s, idx) => `${lang === 'ta' ? `படி ${idx + 1}` : `Step ${idx + 1}`}. ${getStepText(s, lang)}`)
+                        .join(' ');
+                      voice.speak(`${title}. ${full}`, lang);
+                    }
+                  }}
+                  className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11.5px] font-bold text-white transition active:scale-95"
+                  style={{ backgroundColor: voice.speaking ? '#DC2626' : 'var(--accent-primary)' }}
+                >
+                  {voice.speaking ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
+                  <span>{voice.speaking ? 'Stop AI' : 'Listen AI'}</span>
+                </button>
+              )}
+            </div>
             <ol className="space-y-2.5">
               {recipe.steps.map((step, idx) => (
                 <li
@@ -393,7 +424,10 @@ export function RecipeSheet({
 
           <button
             type="button"
-            onClick={() => onStartCook(result, servings)}
+            onClick={() => {
+              voice.stop();
+              onStartCook(result, servings);
+            }}
             className="flex h-12 flex-1 items-center justify-center gap-2 rounded-xl px-4 text-[14.5px] font-extrabold text-white transition active:scale-[0.98]"
             style={{ backgroundColor: 'var(--accent-primary)' }}
           >

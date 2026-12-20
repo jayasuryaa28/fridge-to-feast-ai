@@ -11,6 +11,8 @@ import {
   X,
 } from 'lucide-react';
 import { useState } from 'react';
+import { getRecipeTitle } from '../i18n/recipeText';
+import type { AppLanguage, UIStrings } from '../i18n/ui';
 import { useTimer } from '../hooks/useTimer';
 import { useWakeLock } from '../hooks/useWakeLock';
 import type { MatchResult } from '../types/recipe';
@@ -21,12 +23,15 @@ interface CookModeProps {
   result: MatchResult;
   servings: number;
   isSaved: boolean;
+  lang: AppLanguage;
+  t: UIStrings;
   onExit: () => void;
   onToggleSave: (id: string) => void;
 }
 
-export function CookMode({ result, servings, isSaved, onExit, onToggleSave }: CookModeProps) {
+export function CookMode({ result, servings, isSaved, lang, t, onExit, onToggleSave }: CookModeProps) {
   const { recipe } = result;
+  const title = getRecipeTitle(recipe, lang);
   const [stepIdx, setStepIdx] = useState(0);
   const [done, setDone] = useState(false);
   const { timer, startTimer, togglePause, resetTimer, dismissTimer } = useTimer();
@@ -64,10 +69,10 @@ export function CookMode({ result, servings, isSaved, onExit, onToggleSave }: Co
 
           <div className="min-w-0 flex-1 text-center">
             <p className="truncate text-[14px] font-bold" style={{ color: 'var(--ink-primary)' }}>
-              {recipe.emoji} {recipe.title}
+              {recipe.emoji} {title}
             </p>
             <p className="tabular-nums text-[11.5px] font-semibold" style={{ color: 'var(--ink-muted)' }}>
-              {done ? 'Complete!' : `Step ${stepIdx + 1} of ${totalSteps}`} · Screen kept awake
+              {done ? 'Complete!' : `${t.stepOf} ${stepIdx + 1} / ${totalSteps}`} · {t.screenAwake}
             </p>
           </div>
 
@@ -118,10 +123,10 @@ export function CookMode({ result, servings, isSaved, onExit, onToggleSave }: Co
               strokeWidth={1.8}
             />
             <h2 className="mt-4 text-[26px] font-extrabold tracking-[-0.02em]">
-              Dinner is served! {recipe.emoji}
+              {t.dinnerServed} {recipe.emoji}
             </h2>
             <p className="mt-2 text-[15px]" style={{ color: 'var(--ink-secondary)' }}>
-              Enjoy your homemade <strong>{recipe.title}</strong> ({servings} serving{servings > 1 ? 's' : ''}).
+              <strong>{title}</strong> ({servings} serv)
             </p>
             <div className="mt-6 flex flex-col gap-2.5">
               <button
@@ -283,7 +288,7 @@ export function CookMode({ result, servings, isSaved, onExit, onToggleSave }: Co
               }}
             >
               <ArrowLeft className="h-5 w-5" />
-              Prev
+              {t.prev}
             </button>
             <button
               type="button"
@@ -297,7 +302,7 @@ export function CookMode({ result, servings, isSaved, onExit, onToggleSave }: Co
                   stepIdx + 1 >= totalSteps ? 'var(--status-ready)' : 'var(--accent-primary)',
               }}
             >
-              <span>{stepIdx + 1 >= totalSteps ? 'Finish Dish' : 'Next Step'}</span>
+              <span>{stepIdx + 1 >= totalSteps ? t.finishDish : t.nextStep}</span>
               <ArrowRight className="h-5 w-5" />
             </button>
           </div>

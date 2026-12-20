@@ -1,4 +1,6 @@
 import { Bookmark, Clock, Repeat2, ShoppingBag } from 'lucide-react';
+import { getRecipeSubtitle, getRecipeTitle } from '../i18n/recipeText';
+import type { AppLanguage, UIStrings } from '../i18n/ui';
 import type { MatchResult } from '../types/recipe';
 import { DietDot } from './DietDot';
 
@@ -8,6 +10,8 @@ interface RecipeCardProps {
   onOpen: (result: MatchResult) => void;
   onToggleSave: (id: string) => void;
   hasFridgeSelection: boolean;
+  lang: AppLanguage;
+  t: UIStrings;
 }
 
 export function RecipeCard({
@@ -16,27 +20,31 @@ export function RecipeCard({
   onOpen,
   onToggleSave,
   hasFridgeSelection,
+  lang,
+  t,
 }: RecipeCardProps) {
   const { recipe, tier, matchPercent, missingCore, substitutedCore, totalMinutes } = result;
+  const title = getRecipeTitle(recipe, lang);
+  const subtitle = getRecipeSubtitle(recipe, lang);
 
   const badge = (() => {
     if (!hasFridgeSelection) return null;
     if (tier === 'ready') {
       return {
-        text: 'Ready Now · 100%',
+        text: t.readyNow,
         bg: 'var(--status-ready-soft)',
         color: 'var(--status-ready)',
       };
     }
     if (tier === 'one_away') {
       return {
-        text: `1 item away!`,
+        text: t.oneItemAway,
         bg: 'var(--status-near-soft)',
         color: 'var(--status-near)',
       };
     }
     return {
-      text: `${matchPercent}% match`,
+      text: `${matchPercent}%`,
       bg: 'var(--bg-muted)',
       color: 'var(--ink-secondary)',
     };
@@ -52,18 +60,16 @@ export function RecipeCard({
       }}
     >
       <div className="flex items-start gap-3.5 p-3.5">
-        {/* Stylized Emoji Food Badge (zero image latency, 100% offline) */}
         <button
           type="button"
           onClick={() => onOpen(result)}
           className="flex h-[68px] w-[68px] shrink-0 items-center justify-center rounded-2xl text-[34px] shadow-inner transition-transform group-hover:scale-[1.03]"
           style={{ backgroundColor: recipe.accentBg }}
-          aria-label={`Open ${recipe.title}`}
+          aria-label={`Open ${title}`}
         >
           <span aria-hidden="true">{recipe.emoji}</span>
         </button>
 
-        {/* Details */}
         <div className="min-w-0 flex-1 pr-8">
           <div className="mb-1 flex flex-wrap items-center gap-1.5">
             {badge && (
@@ -90,20 +96,19 @@ export function RecipeCard({
             className="block w-full text-left"
           >
             <h3
-              className="truncate text-[16px] font-extrabold leading-snug tracking-[-0.01em]"
+              className="truncate text-[15.5px] font-extrabold leading-snug tracking-[-0.01em]"
               style={{ color: 'var(--ink-primary)' }}
             >
-              {recipe.title}
+              {title}
             </h3>
             <p
-              className="mt-0.5 line-clamp-1 text-[13px]"
+              className="mt-0.5 line-clamp-1 text-[12.5px]"
               style={{ color: 'var(--ink-secondary)' }}
             >
-              {recipe.subtitle}
+              {subtitle}
             </p>
           </button>
 
-          {/* Meta line */}
           <div
             className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11.5px] font-medium"
             style={{ color: 'var(--ink-muted)' }}
@@ -117,17 +122,16 @@ export function RecipeCard({
                 style={{ color: 'var(--status-ready)' }}
               >
                 <Repeat2 className="h-3 w-3" />
-                Swap: {substitutedCore[0].substituteUsed?.name}
+                {t.swap} {substitutedCore[0].substituteUsed?.name}
               </span>
             )}
           </div>
         </div>
 
-        {/* Save button */}
         <button
           type="button"
           onClick={() => onToggleSave(recipe.id)}
-          aria-label={isSaved ? `Remove ${recipe.title} from saved` : `Save ${recipe.title}`}
+          aria-label={isSaved ? `Remove ${title} from saved` : `Save ${title}`}
           aria-pressed={isSaved}
           className="absolute right-2 top-2 flex h-11 w-11 items-center justify-center rounded-full transition active:scale-90"
           style={{ color: isSaved ? 'var(--accent-primary)' : 'var(--ink-muted)' }}
@@ -136,7 +140,6 @@ export function RecipeCard({
         </button>
       </div>
 
-      {/* Missing items strip */}
       {hasFridgeSelection && missingCore.length > 0 && (
         <button
           type="button"
@@ -150,12 +153,12 @@ export function RecipeCard({
         >
           <ShoppingBag className="h-3.5 w-3.5 shrink-0" />
           <span className="truncate">
-            <strong>Missing:</strong>{' '}
+            <strong>{t.missing}</strong>{' '}
             {missingCore
               .slice(0, 3)
               .map((m) => m.name)
               .join(', ')}
-            {missingCore.length > 3 ? ` +${missingCore.length - 3} more` : ''}
+            {missingCore.length > 3 ? ` +${missingCore.length - 3}` : ''}
           </span>
         </button>
       )}

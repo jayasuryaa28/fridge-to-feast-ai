@@ -9,6 +9,7 @@ import { SavedView } from './components/SavedView';
 import { DEFAULT_STAPLE_IDS } from './data/ingredients';
 import { RECIPES } from './data/recipes';
 import { useLocalStorage } from './hooks/useLocalStorage';
+import { LANGUAGE_OPTIONS, UI_STRINGS, type AppLanguage } from './i18n/ui';
 import type { ActiveTab, DietType, MatchResult } from './types/recipe';
 import { matchAllRecipes } from './utils/matcher';
 
@@ -19,9 +20,12 @@ export default function App() {
   const [savedList, setSavedList] = useLocalStorage<string[]>('f2f_saved_recipes', []);
   const [darkMode, setDarkMode] = useLocalStorage<boolean>('f2f_dark_mode', false);
   const [defaultDiet, setDefaultDiet] = useLocalStorage<'all' | DietType>('f2f_default_diet', 'all');
+  const [lang, setLang] = useLocalStorage<AppLanguage>('f2f_language', 'en');
 
   const [openRecipeId, setOpenRecipeId] = useState<string | null>(null);
   const [cookingSession, setCookingSession] = useState<{ recipeId: string; servings: number } | null>(null);
+
+  const t = UI_STRINGS[lang];
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', darkMode);
@@ -112,8 +116,51 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen" style={{ backgroundColor: 'var(--bg-canvas)' }}>
-      <main>
+    <div className="flex min-h-screen flex-col" style={{ backgroundColor: 'var(--bg-canvas)' }}>
+      {/* Compact Sticky Language Switcher Header */}
+      <div
+        className="sticky top-0 z-20 border-b px-4 py-2 backdrop-blur-md"
+        style={{
+          backgroundColor: darkMode ? 'rgba(21,18,15,0.88)' : 'rgba(250,246,240,0.9)',
+          borderColor: 'var(--border-subtle)',
+        }}
+      >
+        <div className="mx-auto flex max-w-lg items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5">
+            <span className="text-lg" aria-hidden="true">🍲</span>
+            <span className="text-[13.5px] font-extrabold tracking-tight" style={{ color: 'var(--ink-primary)' }}>
+              Fridge to Feast
+            </span>
+          </div>
+          <div
+            className="inline-flex rounded-full p-0.5"
+            style={{ backgroundColor: 'var(--bg-muted)' }}
+            role="group"
+            aria-label="Language switcher"
+          >
+            {LANGUAGE_OPTIONS.map((opt) => {
+              const active = lang === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setLang(opt.id)}
+                  aria-pressed={active}
+                  className="rounded-full px-2.5 py-1 text-[11px] font-bold transition"
+                  style={{
+                    backgroundColor: active ? 'var(--accent-primary)' : 'transparent',
+                    color: active ? '#FFFFFF' : 'var(--ink-secondary)',
+                  }}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      <main className="flex-1">
         {activeTab === 'fridge' && (
           <FridgePicker
             selectedIds={selectedIds}
@@ -124,6 +171,7 @@ export default function App() {
             onViewRecipes={() => setActiveTab('recipes')}
             readyCount={readyCount}
             oneAwayCount={oneAwayCount}
+            t={t}
           />
         )}
 
@@ -136,6 +184,8 @@ export default function App() {
             onOpenRecipe={handleOpenRecipe}
             onToggleSave={toggleSaveRecipe}
             onGoToFridge={() => setActiveTab('fridge')}
+            lang={lang}
+            t={t}
           />
         )}
 
@@ -147,6 +197,8 @@ export default function App() {
             onOpenRecipe={handleOpenRecipe}
             onToggleSave={toggleSaveRecipe}
             onBrowseRecipes={() => setActiveTab('recipes')}
+            lang={lang}
+            t={t}
           />
         )}
 
@@ -155,25 +207,41 @@ export default function App() {
             pantryIds={pantryIds}
             darkMode={darkMode}
             defaultDiet={defaultDiet}
+            lang={lang}
+            t={t}
             onTogglePantry={togglePantryItem}
             onResetPantry={() => setPantryList(DEFAULT_STAPLE_IDS)}
             onToggleDarkMode={() => setDarkMode((d) => !d)}
             onChangeDefaultDiet={setDefaultDiet}
+            onChangeLang={setLang}
           />
         )}
       </main>
+
+      {/* Subtle footer shown at the bottom of every page */}
+      <footer
+        className={`mx-auto w-full max-w-lg px-4 text-center text-[12px] font-semibold ${
+          activeTab === 'fridge' && selectedIds.size > 0 ? 'pb-40' : 'pb-24'
+        } pt-2`}
+        style={{ color: 'var(--ink-muted)' }}
+      >
+        by <span style={{ color: 'var(--ink-primary)' }}>jayasurya</span>
+      </footer>
 
       <BottomNav
         activeTab={activeTab}
         onChange={setActiveTab}
         readyCount={readyCount}
         savedCount={savedIds.size}
+        t={t}
       />
 
       {openResult && (
         <RecipeSheet
           result={openResult}
           isSaved={savedIds.has(openResult.recipe.id)}
+          lang={lang}
+          t={t}
           onClose={handleCloseSheet}
           onToggleSave={toggleSaveRecipe}
           onStartCook={handleStartCook}
@@ -186,6 +254,8 @@ export default function App() {
           result={cookResult}
           servings={cookingSession.servings}
           isSaved={savedIds.has(cookResult.recipe.id)}
+          lang={lang}
+          t={t}
           onExit={() => setCookingSession(null)}
           onToggleSave={toggleSaveRecipe}
         />

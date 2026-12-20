@@ -57,7 +57,11 @@ export interface RecipeStep {
 export interface Recipe {
   id: string;
   title: string;
+  titleTa?: string;
+  titleTanglish?: string;
   subtitle: string;
+  subtitleTa?: string;
+  subtitleTanglish?: string;
   emoji: string;
   accentBg: string;
   categories: RecipeCategory[];

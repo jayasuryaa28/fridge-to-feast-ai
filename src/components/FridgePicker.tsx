@@ -6,6 +6,7 @@ import {
   POPULAR_INGREDIENT_IDS,
 } from '../data/ingredients';
 import { STARTER_PRESETS } from '../data/presets';
+import type { UIStrings } from '../i18n/ui';
 import type { IngredientCategory, IngredientDef } from '../types/recipe';
 
 interface FridgePickerProps {
@@ -17,6 +18,7 @@ interface FridgePickerProps {
   onViewRecipes: () => void;
   readyCount: number;
   oneAwayCount: number;
+  t: UIStrings;
 }
 
 const CATEGORY_ORDER: IngredientCategory[] = [
@@ -45,6 +47,7 @@ export function FridgePicker({
   onViewRecipes,
   readyCount,
   oneAwayCount,
+  t,
 }: FridgePickerProps) {
   const [query, setQuery] = useState('');
   const [expandedCat, setExpandedCat] = useState<IngredientCategory | 'all'>('veggies');
@@ -67,18 +70,18 @@ export function FridgePicker({
   const totalActionable = readyCount + oneAwayCount;
 
   return (
-    <div className="mx-auto max-w-lg px-4 pt-4 pb-36">
+    <div className="mx-auto max-w-lg px-4 pt-3 pb-12">
       {/* Header */}
       <header className="mb-4 flex items-start justify-between gap-3">
         <div>
           <h1
-            className="text-[26px] font-extrabold leading-tight tracking-[-0.02em]"
+            className="text-[24px] font-extrabold leading-tight tracking-[-0.02em]"
             style={{ color: 'var(--ink-primary)' }}
           >
-            What&apos;s in your fridge?
+            {t.fridgeTitle}
           </h1>
-          <p className="mt-1 text-[14px]" style={{ color: 'var(--ink-secondary)' }}>
-            Search in English, Tamil, or Hindi — e.g. <em>vengayam</em>, <em>pyaz</em>, <em>dhania</em>
+          <p className="mt-1 text-[13.5px]" style={{ color: 'var(--ink-secondary)' }}>
+            {t.fridgeSubtitle}
           </p>
         </div>
         {selectedIds.size > 0 && (
@@ -92,7 +95,7 @@ export function FridgePicker({
               backgroundColor: 'var(--bg-surface)',
             }}
           >
-            Clear ({selectedIds.size})
+            {t.clear} ({selectedIds.size})
           </button>
         )}
       </header>
@@ -107,8 +110,8 @@ export function FridgePicker({
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search onion, thakkali, paneer, maggi..."
-          aria-label="Search ingredients by English, Tamil, or Hindi name"
+          placeholder={t.searchIngredientsPlaceholder}
+          aria-label={t.searchIngredientsPlaceholder}
           className="min-h-[48px] w-full rounded-2xl border pl-10 pr-10 text-[15px] font-medium outline-none transition focus:ring-2"
           style={{
             backgroundColor: 'var(--bg-surface)',

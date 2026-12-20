@@ -11,6 +11,8 @@ import {
   X,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { getRecipeSubtitle, getRecipeTitle } from '../i18n/recipeText';
+import type { AppLanguage, UIStrings } from '../i18n/ui';
 import type { IngredientMatchStatus, MatchResult } from '../types/recipe';
 import { formatScaledAmount } from '../utils/scale';
 import {
@@ -23,6 +25,8 @@ import { DietDot } from './DietDot';
 interface RecipeSheetProps {
   result: MatchResult;
   isSaved: boolean;
+  lang: AppLanguage;
+  t: UIStrings;
   onClose: () => void;
   onToggleSave: (id: string) => void;
   onStartCook: (result: MatchResult, servings: number) => void;
@@ -32,6 +36,8 @@ interface RecipeSheetProps {
 export function RecipeSheet({
   result,
   isSaved,
+  lang,
+  t,
   onClose,
   onToggleSave,
   onStartCook,
@@ -39,6 +45,8 @@ export function RecipeSheet({
 }: RecipeSheetProps) {
   const { recipe, totalMinutes, missingCore, fridgeCore, pantryCore, substitutedCore, optionalItems } =
     result;
+  const title = getRecipeTitle(recipe, lang);
+  const subtitle = getRecipeSubtitle(recipe, lang);
   const [servings, setServings] = useState(recipe.baseServings);
 
   useEffect(() => {
@@ -112,7 +120,7 @@ export function RecipeSheet({
               className="mt-1.5 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11.5px] font-bold"
               style={{ backgroundColor: pillStyle.bg, color: pillStyle.color }}
             >
-              <Plus className="h-3 w-3" /> I have this!
+              <Plus className="h-3 w-3" /> {t.iHaveThis}
             </button>
           )}
         </div>
@@ -167,10 +175,10 @@ export function RecipeSheet({
               className="text-[20px] font-extrabold leading-tight tracking-[-0.02em]"
               style={{ color: 'var(--ink-primary)' }}
             >
-              {recipe.title}
+              {title}
             </h2>
             <p className="mt-0.5 text-[13px]" style={{ color: 'var(--ink-secondary)' }}>
-              {recipe.subtitle}
+              {subtitle}
             </p>
           </div>
           <button
@@ -193,10 +201,10 @@ export function RecipeSheet({
           >
             <div>
               <p className="text-[13px] font-bold" style={{ color: 'var(--ink-primary)' }}>
-                Servings
+                {t.servings}
               </p>
               <p className="text-[11.5px]" style={{ color: 'var(--ink-muted)' }}>
-                Quantities scale smartly
+                {t.quantitiesScale}
               </p>
             </div>
             <div className="flex items-center gap-2.5">
@@ -380,7 +388,7 @@ export function RecipeSheet({
             style={{ backgroundColor: 'var(--accent-primary)' }}
           >
             <ChefHat className="h-5 w-5" />
-            <span>Start Cooking</span>
+            <span>{t.startCooking}</span>
           </button>
         </div>
       </div>

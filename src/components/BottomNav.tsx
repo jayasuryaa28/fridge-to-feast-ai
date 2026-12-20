@@ -1,4 +1,5 @@
 import { Bookmark, ChefHat, Refrigerator, SlidersHorizontal } from 'lucide-react';
+import type { UIStrings } from '../i18n/ui';
 import type { ActiveTab } from '../types/recipe';
 
 interface BottomNavProps {
@@ -6,14 +7,15 @@ interface BottomNavProps {
   onChange: (tab: ActiveTab) => void;
   readyCount: number;
   savedCount: number;
+  t: UIStrings;
 }
 
-export function BottomNav({ activeTab, onChange, readyCount, savedCount }: BottomNavProps) {
+export function BottomNav({ activeTab, onChange, readyCount, savedCount, t }: BottomNavProps) {
   const items: { id: ActiveTab; label: string; icon: typeof Refrigerator; badge?: number }[] = [
-    { id: 'fridge', label: 'Fridge', icon: Refrigerator },
-    { id: 'recipes', label: 'Recipes', icon: ChefHat, badge: readyCount > 0 ? readyCount : undefined },
-    { id: 'saved', label: 'Saved', icon: Bookmark, badge: savedCount > 0 ? savedCount : undefined },
-    { id: 'pantry', label: 'Pantry', icon: SlidersHorizontal },
+    { id: 'fridge', label: t.navFridge, icon: Refrigerator },
+    { id: 'recipes', label: t.navRecipes, icon: ChefHat, badge: readyCount > 0 ? readyCount : undefined },
+    { id: 'saved', label: t.navSaved, icon: Bookmark, badge: savedCount > 0 ? savedCount : undefined },
+    { id: 'pantry', label: t.navPantry, icon: SlidersHorizontal },
   ];
 
   return (

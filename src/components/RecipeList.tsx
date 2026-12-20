@@ -1,5 +1,6 @@
 import { Search, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
+import type { AppLanguage, UIStrings } from '../i18n/ui';
 import type { DietType, MatchResult, QuickFilter } from '../types/recipe';
 import { RecipeCard } from './RecipeCard';
 
@@ -11,27 +12,9 @@ interface RecipeListProps {
   onOpenRecipe: (result: MatchResult) => void;
   onToggleSave: (id: string) => void;
   onGoToFridge: () => void;
+  lang: AppLanguage;
+  t: UIStrings;
 }
-
-const FILTERS: { id: QuickFilter; label: string }[] = [
-  { id: 'all', label: 'All' },
-  { id: 'ready', label: 'Ready Now' },
-  { id: 'one_away', label: '1 Item Away' },
-  { id: 'quick15', label: '≤ 15 min' },
-  { id: 'tamil', label: 'Tamil' },
-  { id: 'bachelor', label: 'Bachelor' },
-  { id: 'comfort', label: 'Comfort' },
-  { id: 'healthy', label: 'Healthy' },
-  { id: 'snacks', label: 'Snacks' },
-  { id: 'sides', label: 'Sides' },
-];
-
-const DIET_OPTIONS: { id: 'all' | DietType; label: string }[] = [
-  { id: 'all', label: 'All' },
-  { id: 'veg', label: 'Veg' },
-  { id: 'egg', label: 'Egg' },
-  { id: 'nonveg', label: 'Non-Veg' },
-];
 
 export function RecipeList({
   results,
@@ -41,6 +24,8 @@ export function RecipeList({
   onOpenRecipe,
   onToggleSave,
   onGoToFridge,
+  lang,
+  t,
 }: RecipeListProps) {
   const [filter, setFilter] = useState<QuickFilter>('all');
   const [diet, setDiet] = useState<'all' | DietType>(defaultDiet);
@@ -52,6 +37,26 @@ export function RecipeList({
     setVisibleCount(30);
   }, [filter, diet, search, showAllPartial]);
 
+  const FILTERS: { id: QuickFilter; label: string }[] = [
+    { id: 'all', label: t.filterAll },
+    { id: 'ready', label: t.filterReady },
+    { id: 'one_away', label: t.filterOneAway },
+    { id: 'quick15', label: t.filterQuick15 },
+    { id: 'tamil', label: t.filterTamil },
+    { id: 'bachelor', label: t.filterBachelor },
+    { id: 'comfort', label: t.filterComfort },
+    { id: 'healthy', label: t.filterHealthy },
+    { id: 'snacks', label: t.filterSnacks },
+    { id: 'sides', label: t.filterSides },
+  ];
+
+  const DIET_OPTIONS: { id: 'all' | DietType; label: string }[] = [
+    { id: 'all', label: t.dietAll },
+    { id: 'veg', label: t.dietVeg },
+    { id: 'egg', label: t.dietEgg },
+    { id: 'nonveg', label: t.dietNonVeg },
+  ];
+
   const hasFridgeSelection = selectedCount > 0;
 
   const filtered = useMemo(() => {
@@ -59,7 +64,7 @@ export function RecipeList({
     return results.filter((r) => {
       if (diet !== 'all' && r.recipe.diet !== diet) return false;
       if (q) {
-        const hay = `${r.recipe.title} ${r.recipe.subtitle}`.toLowerCase();
+        const hay = `${r.recipe.title} ${r.recipe.titleTa ?? ''} ${r.recipe.titleTanglish ?? ''} ${r.recipe.subtitle}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       if (filter === 'ready') return r.tier === 'ready';
@@ -67,7 +72,6 @@ export function RecipeList({
       if (filter === 'quick15') return r.totalMinutes <= 15;
       if (filter !== 'all') return r.recipe.categories.includes(filter);
 
-      // Hide far-off partial matches unless searching or user clicks Show all
       if (hasFridgeSelection && !showAllPartial && !q && r.tier === 'partial') return false;
       return true;
     });
@@ -82,19 +86,19 @@ export function RecipeList({
   const oneAwayCount = results.filter((r) => r.tier === 'one_away').length;
 
   return (
-    <div className="mx-auto max-w-lg px-4 pt-4 pb-28">
+    <div className="mx-auto max-w-lg px-4 pt-3 pb-8">
       <header className="mb-3 flex items-end justify-between gap-2">
         <div>
           <h1
             className="text-[24px] font-extrabold tracking-[-0.02em]"
             style={{ color: 'var(--ink-primary)' }}
           >
-            {hasFridgeSelection ? 'Matched Recipes' : 'All Recipes'}
+            {hasFridgeSelection ? t.matchedRecipes : t.allRecipes}
           </h1>
-          <p className="text-[13px]" style={{ color: 'var(--ink-secondary)' }} aria-live="polite">
+          <p className="text-[13px] tabular-nums" style={{ color: 'var(--ink-secondary)' }} aria-live="polite">
             {hasFridgeSelection
-              ? `${readyCount} ready now · ${oneAwayCount} one item away`
-              : `${results.length} authentic Indian & Tamil recipes`}
+              ? `${readyCount.toLocaleString()} ${t.filterReady.toLowerCase()} · ${oneAwayCount.toLocaleString()} ${t.filterOneAway.toLowerCase()}`
+              : `${results.length.toLocaleString()} recipes (EN · தமிழ் · Tanglish)`}
           </p>
         </div>
         <button
@@ -107,11 +111,10 @@ export function RecipeList({
             color: 'var(--accent-primary)',
           }}
         >
-          {hasFridgeSelection ? `Edit (${selectedCount})` : '+ Pick items'}
+          {hasFridgeSelection ? `${t.edit} (${selectedCount})` : t.pickItems}
         </button>
       </header>
 
-      {/* Search recipes */}
       <div className="relative mb-3">
         <Search
           className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2"
@@ -121,8 +124,8 @@ export function RecipeList({
           type="search"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search recipe name..."
-          aria-label="Search recipes"
+          placeholder={t.searchRecipePlaceholder}
+          aria-label={t.searchRecipePlaceholder}
           className="min-h-[44px] w-full rounded-xl border pl-9 pr-9 text-[14px] font-medium outline-none"
           style={{
             backgroundColor: 'var(--bg-surface)',
@@ -143,7 +146,6 @@ export function RecipeList({
         )}
       </div>
 
-      {/* Diet toggle segmented bar */}
       <div
         className="mb-2.5 grid grid-cols-4 gap-1 rounded-xl p-1"
         style={{ backgroundColor: 'var(--bg-muted)' }}
@@ -158,7 +160,7 @@ export function RecipeList({
               type="button"
               onClick={() => setDiet(opt.id)}
               aria-pressed={active}
-              className="min-h-[34px] rounded-lg text-[12.5px] font-bold transition"
+              className="min-h-[34px] rounded-lg text-[12px] font-bold transition"
               style={{
                 backgroundColor: active ? 'var(--bg-surface)' : 'transparent',
                 color: active ? 'var(--ink-primary)' : 'var(--ink-secondary)',
@@ -171,7 +173,6 @@ export function RecipeList({
         })}
       </div>
 
-      {/* Horizontal quick filter rail */}
       <div className="no-scrollbar -mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1">
         {FILTERS.map((f) => {
           const active = filter === f.id;
@@ -182,7 +183,7 @@ export function RecipeList({
               type="button"
               onClick={() => setFilter(f.id)}
               aria-pressed={active}
-              className="shrink-0 rounded-full border px-3 py-1.5 text-[12.5px] font-semibold transition"
+              className="shrink-0 rounded-full border px-3 py-1.5 text-[12px] font-semibold transition"
               style={{
                 backgroundColor: active ? 'var(--accent-primary)' : 'var(--bg-surface)',
                 borderColor: active ? 'var(--accent-primary)' : 'var(--border-subtle)',
@@ -195,20 +196,14 @@ export function RecipeList({
         })}
       </div>
 
-      {/* Cards */}
       {filtered.length === 0 ? (
         <div
           className="rounded-2xl border p-6 text-center"
           style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-subtle)' }}
         >
-          <p className="text-3xl" aria-hidden="true">
-            🍳
-          </p>
+          <p className="text-3xl" aria-hidden="true">🍳</p>
           <p className="mt-2 text-[16px] font-bold" style={{ color: 'var(--ink-primary)' }}>
-            No exact matches for this filter
-          </p>
-          <p className="mt-1 text-[13px]" style={{ color: 'var(--ink-secondary)' }}>
-            Try showing partial matches or adding 1–2 more veggies in your fridge.
+            {t.noExactMatches}
           </p>
           <div className="mt-4 flex justify-center gap-2">
             <button
@@ -221,7 +216,7 @@ export function RecipeList({
               className="rounded-full px-4 py-2 text-[13px] font-bold text-white"
               style={{ backgroundColor: 'var(--accent-primary)' }}
             >
-              Show all recipes
+              {t.showAllRecipes}
             </button>
             <button
               type="button"
@@ -229,7 +224,7 @@ export function RecipeList({
               className="rounded-full border px-4 py-2 text-[13px] font-bold"
               style={{ borderColor: 'var(--border-subtle)', color: 'var(--ink-primary)' }}
             >
-              Add items
+              {t.addItems}
             </button>
           </div>
         </div>
@@ -243,6 +238,8 @@ export function RecipeList({
               onOpen={onOpenRecipe}
               onToggleSave={onToggleSave}
               hasFridgeSelection={hasFridgeSelection}
+              lang={lang}
+              t={t}
             />
           ))}
 
@@ -250,14 +247,14 @@ export function RecipeList({
             <button
               type="button"
               onClick={() => setVisibleCount((c) => c + 30)}
-              className="mt-2 w-full rounded-2xl border py-3 text-[13.5px] font-bold transition active:scale-[0.99]"
+              className="tabular-nums mt-2 w-full rounded-2xl border py-3 text-[13.5px] font-bold transition active:scale-[0.99]"
               style={{
                 borderColor: 'var(--accent-primary)',
                 color: 'var(--accent-primary)',
                 backgroundColor: 'var(--accent-primary-soft)',
               }}
             >
-              Load {Math.min(30, filtered.length - visibleCount)} more ({filtered.length - visibleCount} remaining)
+              {t.loadMore} {Math.min(30, filtered.length - visibleCount)} ({(filtered.length - visibleCount).toLocaleString()} {t.remaining})
             </button>
           )}
 
@@ -265,14 +262,14 @@ export function RecipeList({
             <button
               type="button"
               onClick={() => setShowAllPartial(true)}
-              className="mt-2 w-full rounded-2xl border border-dashed py-3 text-[13px] font-bold transition"
+              className="tabular-nums mt-2 w-full rounded-2xl border border-dashed py-3 text-[13px] font-bold transition"
               style={{
                 borderColor: 'var(--border-subtle)',
                 color: 'var(--ink-secondary)',
                 backgroundColor: 'var(--bg-surface)',
               }}
             >
-              Show {hiddenPartialCount} more recipes (3+ items away)
+              {t.showAllRecipes} (+{hiddenPartialCount.toLocaleString()})
             </button>
           )}
         </div>

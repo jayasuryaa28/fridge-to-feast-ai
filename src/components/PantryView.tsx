@@ -1,15 +1,19 @@
 import { Check, MessageCircle, Moon, RotateCcw, Sun } from 'lucide-react';
 import { DEFAULT_STAPLE_IDS, INGREDIENT_MAP } from '../data/ingredients';
+import { LANGUAGE_OPTIONS, type AppLanguage, type UIStrings } from '../i18n/ui';
 import type { DietType } from '../types/recipe';
 
 interface PantryViewProps {
   pantryIds: Set<string>;
   darkMode: boolean;
   defaultDiet: 'all' | DietType;
+  lang: AppLanguage;
+  t: UIStrings;
   onTogglePantry: (id: string) => void;
   onResetPantry: () => void;
   onToggleDarkMode: () => void;
   onChangeDefaultDiet: (diet: 'all' | DietType) => void;
+  onChangeLang: (lang: AppLanguage) => void;
 }
 
 const PANTRY_CANDIDATES = [
@@ -26,24 +30,64 @@ export function PantryView({
   pantryIds,
   darkMode,
   defaultDiet,
+  lang,
+  t,
   onTogglePantry,
   onResetPantry,
   onToggleDarkMode,
   onChangeDefaultDiet,
+  onChangeLang,
 }: PantryViewProps) {
   return (
-    <div className="mx-auto max-w-lg px-4 pt-4 pb-28">
+    <div className="mx-auto max-w-lg px-4 pt-3 pb-8">
       <header className="mb-5">
         <h1
           className="text-[24px] font-extrabold tracking-[-0.02em]"
           style={{ color: 'var(--ink-primary)' }}
         >
-          Pantry &amp; Preferences
+          {t.pantryTitle}
         </h1>
         <p className="text-[13px]" style={{ color: 'var(--ink-secondary)' }}>
-          Items toggled ON are assumed always available so matching stays fast &amp; accurate.
+          {t.pantrySubtitle}
         </p>
       </header>
+
+      {/* Language selector */}
+      <section
+        className="mb-5 rounded-2xl border p-4"
+        style={{
+          backgroundColor: 'var(--bg-surface)',
+          borderColor: 'var(--border-subtle)',
+          boxShadow: 'var(--shadow-card)',
+        }}
+      >
+        <h2 className="mb-2.5 text-[14px] font-bold" style={{ color: 'var(--ink-primary)' }}>
+          {t.languageLabel}
+        </h2>
+        <div
+          className="grid grid-cols-3 gap-1 rounded-xl p-1"
+          style={{ backgroundColor: 'var(--bg-muted)' }}
+        >
+          {LANGUAGE_OPTIONS.map((opt) => {
+            const active = lang === opt.id;
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => onChangeLang(opt.id)}
+                className="min-h-[38px] rounded-lg text-[13px] font-bold transition"
+                style={{
+                  backgroundColor: active ? 'var(--bg-surface)' : 'transparent',
+                  color: active ? 'var(--accent-primary)' : 'var(--ink-secondary)',
+                  boxShadow: active ? 'var(--shadow-card)' : 'none',
+                }}
+              >
+                {opt.label}
+              </button>
+            );
+          })}
+        </div>
+      </section>
 
       {/* Assumed Pantry Staples */}
       <section

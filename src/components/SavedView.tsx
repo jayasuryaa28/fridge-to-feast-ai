@@ -1,4 +1,5 @@
 import { Bookmark } from 'lucide-react';
+import type { AppLanguage, UIStrings } from '../i18n/ui';
 import type { MatchResult } from '../types/recipe';
 import { RecipeCard } from './RecipeCard';
 
@@ -9,6 +10,8 @@ interface SavedViewProps {
   onOpenRecipe: (result: MatchResult) => void;
   onToggleSave: (id: string) => void;
   onBrowseRecipes: () => void;
+  lang: AppLanguage;
+  t: UIStrings;
 }
 
 export function SavedView({
@@ -18,20 +21,22 @@ export function SavedView({
   onOpenRecipe,
   onToggleSave,
   onBrowseRecipes,
+  lang,
+  t,
 }: SavedViewProps) {
   const savedResults = results.filter((r) => savedIds.has(r.recipe.id));
 
   return (
-    <div className="mx-auto max-w-lg px-4 pt-4 pb-28">
+    <div className="mx-auto max-w-lg px-4 pt-3 pb-8">
       <header className="mb-4">
         <h1
           className="text-[24px] font-extrabold tracking-[-0.02em]"
           style={{ color: 'var(--ink-primary)' }}
         >
-          Saved Recipes
+          {t.savedTitle}
         </h1>
         <p className="text-[13px]" style={{ color: 'var(--ink-secondary)' }}>
-          Stored offline on your device for quick weeknight cooking
+          {t.savedSubtitle}
         </p>
       </header>
 
@@ -47,10 +52,10 @@ export function SavedView({
             <Bookmark className="h-6 w-6" />
           </span>
           <p className="mt-3 text-[16px] font-bold" style={{ color: 'var(--ink-primary)' }}>
-            No bookmarks yet
+            {t.noBookmarks}
           </p>
           <p className="mt-1 text-[13.5px]" style={{ color: 'var(--ink-secondary)' }}>
-            Tap the bookmark icon on any recipe to keep your favorites one tap away.
+            {t.noBookmarksHint}
           </p>
           <button
             type="button"
@@ -58,7 +63,7 @@ export function SavedView({
             className="mt-4 rounded-full px-5 py-2.5 text-[13.5px] font-bold text-white"
             style={{ backgroundColor: 'var(--accent-primary)' }}
           >
-            Explore Recipes
+            {t.exploreRecipes}
           </button>
         </div>
       ) : (
@@ -71,6 +76,8 @@ export function SavedView({
               onOpen={onOpenRecipe}
               onToggleSave={onToggleSave}
               hasFridgeSelection={hasFridgeSelection}
+              lang={lang}
+              t={t}
             />
           ))}
         </div>
